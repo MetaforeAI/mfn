@@ -5,6 +5,7 @@ mod dispatch;
 mod intent;
 mod memory;
 mod turn;
+mod turn_deep;
 mod turn_ingest;
 mod validate;
 
@@ -18,6 +19,7 @@ pub use turn::{
     DEFAULT_STANDING_LIMIT, DEFAULT_STANDING_MIN_SEMANTIC, MAX_SCOPE_ALTERNATIVES, MAX_SCOPE_TAGS,
     MAX_STANDING_LIMIT, MAX_STANDING_TAGS, MAX_UNION_LIMIT,
 };
+pub use turn_deep::{RecallDeep, DEFAULT_DEEP_LIMIT, DEFAULT_DEEP_MIN_SEMANTIC, MAX_DEEP_LIMIT};
 pub use turn_ingest::{
     namespace_tag, Delivered, IngestMemory, IngestSubject, SubjectKind, TurnIngest,
     DERIVED_TAG_PREFIX, MAX_ASSOCIATION_KEYS, MAX_DELIVERED, MAX_INGEST_MEMORIES, MAX_INGEST_TAGS,
@@ -47,4 +49,9 @@ pub enum Action {
     TurnRecall(Box<TurnRecall>),
     /// Coordinator-only composite mutation; no native layer owns it.
     TurnIngest(Box<TurnIngest>),
+    /// Gateway-only live reload and distribution status admin operations.
+    EmbeddersReload(Empty),
+    TlsReload(Empty),
+    PeersReload(Empty),
+    DistributionStatus(Empty),
 }

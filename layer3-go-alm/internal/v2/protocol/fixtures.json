@@ -362,6 +362,42 @@
     {
       "request": {
         "version": 2,
+        "request_id": "admin_embedders_reload",
+        "operation": "admin.embedders.reload",
+        "payload": {}
+      },
+      "supported": false
+    },
+    {
+      "request": {
+        "version": 2,
+        "request_id": "admin_tls_reload",
+        "operation": "admin.tls.reload",
+        "payload": {}
+      },
+      "supported": false
+    },
+    {
+      "request": {
+        "version": 2,
+        "request_id": "admin_peers_reload",
+        "operation": "admin.peers.reload",
+        "payload": {}
+      },
+      "supported": false
+    },
+    {
+      "request": {
+        "version": 2,
+        "request_id": "admin_distribution_status",
+        "operation": "admin.distribution.status",
+        "payload": {}
+      },
+      "supported": false
+    },
+    {
+      "request": {
+        "version": 2,
         "request_id": "memory_put",
         "operation": "memory.put",
         "payload": {

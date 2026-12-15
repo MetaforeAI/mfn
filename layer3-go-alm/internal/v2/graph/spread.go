@@ -166,8 +166,21 @@ func byOutgoing(frontier []pulse) []pulse {
 }
 
 func activatedFirst(left, right activated) bool {
+	if left.bridged != right.bridged {
+		return !left.bridged
+	}
 	if left.Total != right.Total {
 		return left.Total > right.Total
 	}
+	if leftDepth, rightDepth := pathDepth(left.Path), pathDepth(right.Path); leftDepth != rightDepth {
+		return leftDepth < rightDepth
+	}
 	return numeric(left.MemoryID) < numeric(right.MemoryID)
+}
+
+func pathDepth(p *spreadPath) uint8 {
+	if p == nil {
+		return 0
+	}
+	return p.Depth
 }

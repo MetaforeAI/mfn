@@ -8,10 +8,10 @@ const json = @import("../protocol/json.zig");
 /// Stored format 2.
 pub const marker: u8 = 0x02;
 pub const header_bytes = 5;
-/// The largest attachment: content at the content limit plus up to 4 x 8192-dimension embeddings.
-pub const max_attachment_bytes = @import("deflate.zig").max_content_bytes + 4 * 8192 * 4;
+/// The largest attachment: content at the content limit plus up to 4 x 8192 primary f32 and context f16 vectors.
+pub const max_attachment_bytes = @import("deflate.zig").max_content_bytes + 4 * 8192 * 6;
 /// The largest stored body, JSON and attachment together.
-pub const max_bytes = json.max_bytes + 192 * 1024;
+pub const max_bytes = json.max_bytes + 256 * 1024;
 pub const Parts = struct { json: []const u8, attachment: []const u8 };
 
 pub fn size(json_bytes: usize, attachment_bytes: usize) !usize {

@@ -1,12 +1,12 @@
 [package]
 name = "mfn-core"
-version = "1.1.0"
+version = "2.0.0"
 edition = "2021"
-authors = ["MetaFore"]
+authors = ["NeoTec, LLC"]
 license = "BUSL-1.1"
 description = "MFN 2.0 typed domain, intent, lifecycle and durability contracts"
-homepage = "https://github.com/TheAgencyInstitute/mfn-core"
-repository = "https://github.com/TheAgencyInstitute/mfn-core"
+homepage = "https://memflow.sh"
+repository = "https://github.com/NeoTecDigital/MFN"
 documentation = "https://docs.rs/mfn-core"
 keywords = ["memory", "neural-networks", "ai", "graph", "search"]
 categories = ["data-structures", "algorithms", "science"]

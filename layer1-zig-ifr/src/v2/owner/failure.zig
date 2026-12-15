@@ -2,6 +2,9 @@ const response_model = @import("../protocol/response.zig");
 pub fn response(request_id: []const u8, err: anyerror) response_model.Response {
     const code: []const u8 = switch (err) {
         error.Conflict, error.PoolConflict => "conflict",
+        error.UnverifiedColdOffload => "unverified_cold_offload",
+        error.ColdIntegrityMismatch => "cold_integrity_mismatch",
+        error.EmbedderMismatch => "embedder_mismatch",
         error.Capacity, error.ReceiptCapacity, error.PinCapacity, error.ResponseTooLarge => "capacity",
         error.Deadline => "deadline",
         error.Overloaded, error.AdmissionPaused, error.Locked => "overloaded",

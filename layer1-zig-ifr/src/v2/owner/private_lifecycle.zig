@@ -6,11 +6,13 @@ const response = @import("../protocol/response.zig");
 const values = @import("values.zig");
 
 pub fn execute(self: *Engine, req: Request, a: std.mem.Allocator, deadline: i128) !?response.Response {
+    if (try @import("zone_ops.zig").execute(self, req, a, deadline)) |result| return result;
     if (try @import("private_experience.zig").execute(self, req, a, deadline)) |result| return result;
     if (std.mem.eql(u8, req.envelope.operation, "internal.memory.inspect")) return try inspect(self, req, a, deadline);
     if (std.mem.eql(u8, req.envelope.operation, "internal.memory.expire")) return try expire(self, req, a, deadline);
     if (std.mem.eql(u8, req.envelope.operation, "internal.memory.search")) return try search(self, req, a, deadline);
     if (std.mem.eql(u8, req.envelope.operation, "internal.memory.nearest")) return try nearest(self, req, a, deadline);
+    if (std.mem.eql(u8, req.envelope.operation, "internal.memory.nearest_context")) return try nearestContext(self, req, a, deadline);
     if (std.mem.eql(u8, req.envelope.operation, "internal.memory.lexical")) return try lexical(self, req, a, deadline);
     return null;
 }
@@ -26,6 +28,17 @@ fn search(self: *Engine, req: Request, a: std.mem.Allocator, deadline: i128) !re
 fn nearest(self: *Engine, req: Request, a: std.mem.Allocator, deadline: i128) !response.Response {
     const input = try @import("../protocol/json.zig").typed(@import("../protocol/private.zig").Nearest, a, req.envelope.payload);
     const found = try self.registry.nearest(req.envelope.pool_id.?, input, deadline);
+    const Hit = struct { memory_id: []const u8, score: f64 };
+    const hits = try a.alloc(Hit, found.count);
+    for (hits, found.hits[0..found.count]) |*hit, item| hit.* = .{ .memory_id = try std.fmt.allocPrint(a, "{d}", .{item.memory_id}), .score = item.score };
+    const result = try values.owned(a, .{ .hits = hits, .records_examined = found.records_examined });
+    return .{ .request_id = req.envelope.request_id, .status = .ok, .result = result };
+}
+
+/// Contextual cosine recall over derived f16 context vectors; read-only without telemetry.
+fn nearestContext(self: *Engine, req: Request, a: std.mem.Allocator, deadline: i128) !response.Response {
+    const input = try @import("../protocol/json.zig").typed(@import("../protocol/private.zig").NearestContext, a, req.envelope.payload);
+    const found = try self.registry.nearestContext(req.envelope.pool_id.?, input, deadline);
     const Hit = struct { memory_id: []const u8, score: f64 };
     const hits = try a.alloc(Hit, found.count);
     for (hits, found.hits[0..found.count]) |*hit, item| hit.* = .{ .memory_id = try std.fmt.allocPrint(a, "{d}", .{item.memory_id}), .score = item.score };
@@ -63,8 +76,11 @@ fn inspect(self: *Engine, req: Request, a: std.mem.Allocator, deadline: i128) !r
     try self.registry.mutex.lockUntil(deadline);
     defer self.registry.mutex.unlock();
     const pool = self.registry.pools.get(req.envelope.pool_id.?) orelse return error.PoolNotFound;
-    const node = pool.records.get(id) orelse return error.MemoryNotFound;
-    const record = node.record;
+    const record = if (pool.records.get(id)) |node| node.record else blk: {
+        const meta = pool.zone.warm.get(id) orelse return error.MemoryNotFound;
+        const dir = self.registry.data_dir orelse return error.CorruptStorage;
+        break :blk try @import("../store/zone_disk.zig").loadWarmRecord(a, dir, pool.id, id, meta.payload_sha256);
+    };
     const origin = try @import("../storage/identity.zig").Identity.from(record.provenance.receipt);
     const result = try values.owned(a, .{ .format_version = @as(u8, 1), .kind = "memory", .pool_id = pool.id, .memory_id = record.memory.memory_id, .content_revision = record.content_revision, .provenance = record.provenance, .retention = record.memory.retention, .durability = self.journal.status(origin) });
     return .{ .request_id = req.envelope.request_id, .status = .ok, .result = result };

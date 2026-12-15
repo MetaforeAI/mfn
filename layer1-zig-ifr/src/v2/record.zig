@@ -46,6 +46,8 @@ pub const Memory = struct {
     tags: []const []const u8,
     metadata: std.json.ArrayHashMap([]const u8),
     retention: Retention,
+    context_embedding: ?Embedding = null,
+    pub const jsonStringify = stringifyMemory;
 };
 pub const Durability = struct { content: ReceiptState, telemetry: ReceiptState };
 pub const Canonical = struct {
@@ -99,6 +101,20 @@ fn parseCanonical(a: std.mem.Allocator, source: std.json.Value, options: std.jso
         .session = wire.session,
     };
 }
+fn stringifyMemory(self: Memory, s: *std.json.Stringify) !void {
+    try s.beginObject();
+    inline for (@typeInfo(Memory).@"struct".fields) |field| {
+        if (comptime !std.mem.eql(u8, field.name, "context_embedding")) {
+            try s.objectField(field.name);
+            try s.write(@field(self, field.name));
+        }
+    }
+    if (self.context_embedding) |ctx| {
+        try s.objectField("context_embedding");
+        try s.write(ctx);
+    }
+    try s.endObject();
+}
 fn stringifyCanonical(self: Canonical, s: *std.json.Stringify) !void {
     try s.beginObject();
     inline for (@typeInfo(Canonical).@"struct".fields) |field| {
@@ -130,6 +146,7 @@ fn validateCanonical(self: Canonical) !void {
     try @import("validation.zig").retention(self.memory.retention);
     if (self.session) |session| try session.validate();
     try vector(self.memory.embedding);
+    if (self.memory.context_embedding) |ctx| try vector(ctx);
 }
 
 fn sameIdentity(left: ReceiptIdentity, right: ReceiptIdentity) bool {
@@ -166,5 +183,5 @@ fn vector(embedding: Embedding) !void {
         if (!std.math.isFinite(value)) return Invalid;
         norm += @as(f64, value) * @as(f64, value);
     }
-    if (norm == 0) return Invalid;
+    if (norm == 0 or !std.math.isFinite(norm)) return Invalid;
 }

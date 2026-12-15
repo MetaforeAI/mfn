@@ -1,5 +1,6 @@
 //! `turn.recall` request (coordinator-only composite read; docs/contracts/v2-turn.md).
 use super::{
+    turn_deep::RecallDeep,
     turn_ingest::{SubjectKind, MAX_SUBJECTS},
     validate::{collection, identifier, tags},
 };
@@ -206,6 +207,8 @@ pub struct TurnRecall {
     pub decay: Option<RecallDecay>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub standing: Option<RecallStanding>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub deep: Option<RecallDeep>,
 }
 
 impl TurnQuery {
@@ -259,6 +262,9 @@ impl TurnRecall {
         collection(self.exclude_memory_ids.len(), MAX_EXCLUDED_IDS)?;
         if let Some(standing) = &self.standing {
             standing.validate()?;
+        }
+        if let Some(deep) = &self.deep {
+            deep.validate()?;
         }
         self.limits.validate()?;
         self.weights.validate()
@@ -360,29 +366,19 @@ mod tests {
 
     #[test]
     fn as_of_us_accepts_positive_and_absent_and_rejects_zero() {
-        let absent: TurnRecall = serde_json::from_value(json!({
-            "query": {"text": "hello"},
-            "session": {"kind": "chat", "id": "s1"},
-        }))
-        .unwrap();
+        let req = |v| serde_json::from_value::<TurnRecall>(v).unwrap();
+        let base = json!({"query": {"text": "hello"}, "session": {"kind": "chat", "id": "s1"}});
+        let absent = req(base);
         assert_eq!(absent.as_of_us, None);
         absent.validate().unwrap();
-
-        let positive: TurnRecall = serde_json::from_value(json!({
-            "query": {"text": "hello"},
-            "session": {"kind": "chat", "id": "s1"},
-            "as_of_us": 1_794_052_800_000_000_u64,
-        }))
-        .unwrap();
+        let positive = req(
+            json!({"query": {"text": "hello"}, "session": {"kind": "chat", "id": "s1"}, "as_of_us": 1_794_052_800_000_000_u64}),
+        );
         assert_eq!(positive.as_of_us, Some(1_794_052_800_000_000));
         positive.validate().unwrap();
-
-        let zero: TurnRecall = serde_json::from_value(json!({
-            "query": {"text": "hello"},
-            "session": {"kind": "chat", "id": "s1"},
-            "as_of_us": 0,
-        }))
-        .unwrap();
+        let zero = req(
+            json!({"query": {"text": "hello"}, "session": {"kind": "chat", "id": "s1"}, "as_of_us": 0}),
+        );
         assert!(zero.validate().is_err());
     }
 
@@ -431,7 +427,7 @@ mod tests {
         }))
         .unwrap();
         let wire = serde_json::to_value(&minimal).unwrap();
-        for key in ["since_us", "until_us", "decay", "standing"] {
+        for key in ["since_us", "until_us", "decay", "standing", "deep"] {
             assert!(wire.get(key).is_none(), "{key} must be omitted when None");
         }
         assert!(wire["query"].get("subject_seeding").is_none());

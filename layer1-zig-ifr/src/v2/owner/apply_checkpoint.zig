@@ -23,6 +23,8 @@ pub fn applyPoolDelete(tx: *lmdb.Transaction, pool: e.PoolDelete, a: std.mem.All
     try tx.delete(tx.env.canonical, live_key);
     try deletePrefixRows(tx, 1, pool.pool_id);
     try deletePrefixRows(tx, 3, pool.pool_id);
+    try deletePrefixRows(tx, 6, pool.pool_id);
+    try deletePrefixRows(tx, 7, pool.pool_id);
     const tomb_key = try std.fmt.bufPrint(&buffer, "\x02{s}", .{pool.pool_id});
     const tomb: e.Effect = .{ .pool_incarnation = .{ .pool_id = pool.pool_id, .incarnation = inc } };
     const bytes = try e.row(a, tomb);
@@ -81,6 +83,7 @@ fn putMemoryRow(tx: *lmdb.Transaction, pool_id: []const u8, rec: @import("../rec
     const bytes = try e.row(a, item);
     defer a.free(bytes);
     try tx.put(tx.env.canonical, k, bytes, false);
+    try @import("zone_checkpoint.zig").deleteZoneRows(tx, pool_id, try @import("../record.zig").positive(rec.memory.memory_id));
     return k.len + bytes.len;
 }
 
@@ -136,6 +139,8 @@ fn putOutboxRow(tx: *lmdb.Transaction, exp: e.ExperiencePut, mem_ids: []const []
             .experience_id = exp.experience_id,
             .operation_id = exp.operation_id,
             .intent_hash = exp.intent_hash,
+            .origin_node_id = exp.origin_node_id,
+            .origin_seq = exp.origin_seq,
             .session = exp.session,
             .session_head = exp.session_head,
             .occurred_at_us = exp.occurred_at_us,

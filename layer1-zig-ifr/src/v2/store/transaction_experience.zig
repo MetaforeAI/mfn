@@ -7,6 +7,7 @@ const Node = @import("node.zig").Node;
 const occ = @import("occurrence.zig");
 const ob = @import("outbox.zig");
 const lex = @import("lexical.zig");
+const zone = @import("zone.zig");
 const payload = @import("../protocol/payload.zig");
 
 pub const ExperienceChange = struct {
@@ -52,6 +53,7 @@ pub fn prepareExperience(
         if (!pool.records.contains(node.id)) new_count += 1;
     }
     if (pool.records.count() + new_count > pool.descriptor.capacity) return error.Capacity;
+    try validateContextBatch(pool, ptrs[0..bodies.len]);
     try pool.records.ensureUnusedCapacity(budget.allocator(), @intCast(new_count));
     try pool.contents.ensureUnusedCapacity(budget.allocator(), @intCast(bodies.len));
     var lex_prep = try pool.lexical.prepareBatch(budget, ptrs[0..bodies.len], bodies.len - new_count);
@@ -69,10 +71,29 @@ pub fn prepareExperience(
     };
 }
 
+fn validateContextBatch(pool: *const Pool, nodes: []const *Node) !void {
+    var first_id: ?[]const u8 = null;
+    var first_dim: usize = 0;
+    for (nodes) |node| {
+        const ctx = node.record.memory.context_embedding orelse continue;
+        try pool.context.validateVector(ctx);
+        if (first_id) |sid| {
+            if (!std.mem.eql(u8, sid, ctx.space_id) or ctx.values.len != first_dim) return error.InvalidVector;
+        } else {
+            first_id = ctx.space_id;
+            first_dim = ctx.values.len;
+        }
+    }
+}
+
 pub fn applyExperience(state: *State, change: *ExperienceChange) void {
     for (change.nodes[0..change.node_count], 0..) |slot, idx| {
         const node = slot.?;
-        if (!change.pool.records.contains(node.id)) state.record_count += 1;
+        const was_hot = change.pool.records.contains(node.id);
+        const was_warm = change.pool.zone.removeWarm(state.budget, node.id);
+        _ = change.pool.zone.removeCold(state.budget, node.id);
+        if (was_warm) if (state.data_dir) |dir| zone.disk.removeWarmFile(dir, change.pool.id, node.id);
+        if (!was_hot and !was_warm) state.record_count += 1;
         change.pool.replace(state.budget, node, &change.lexical.docs[idx]);
     }
     change.lexical.count = 0;

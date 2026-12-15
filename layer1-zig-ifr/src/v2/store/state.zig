@@ -3,6 +3,7 @@ const std = @import("std");
 const Budget = @import("budget.zig").Budget;
 const Pool = @import("pool.zig").Pool;
 const Mutex = @import("../../platform/mutex.zig").Mutex;
+const io = @import("../storage/io.zig");
 const transaction = @import("transaction.zig");
 pub const Stats = struct { pools: usize, records: usize, charged_bytes: usize, maximum_bytes: usize, gets: u64, searches: u64, matches: u64, canonical_allocation_denials: u64 };
 pub const Registry = struct {
@@ -11,6 +12,7 @@ pub const Registry = struct {
     pools: std.StringHashMapUnmanaged(*Pool) = .empty,
     pool_incarnations: std.StringHashMapUnmanaged(u64) = .empty,
     outbox: @import("outbox.zig").Outbox = .{},
+    data_dir: ?io.Dir = null,
     record_count: usize = 0,
     gets: u64 = 0,
     searches: u64 = 0,
@@ -23,6 +25,7 @@ pub const Registry = struct {
     pub const nextIncarnation = implNextIncarnation;
     pub const search = @import("search.zig").search;
     pub const nearest = @import("nearest.zig").nearest;
+    pub const nearestContext = @import("context_index.zig").nearest;
     pub const lexical = @import("lexical.zig").lexical;
 };
 
@@ -45,6 +48,7 @@ fn destroy(self: *Registry) void {
     var inc_keys = self.pool_incarnations.keyIterator();
     while (inc_keys.next()) |key| a.free(key.*);
     self.pool_incarnations.deinit(a);
+    if (self.data_dir) |dir| dir.close();
     self.mutex.deinit();
     a.destroy(self);
     budget.release();

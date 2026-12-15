@@ -1,12 +1,12 @@
 [package]
 name = "layer4-rust-cpe"
-version = "1.1.0"
+version = "2.0.0"
 edition = "2021"
-authors = ["MetaFore"]
+authors = ["NeoTec, LLC"]
 license = "BUSL-1.1"
 description = "Layer 4: which memories follow which, and when - transitions between memory IDs with their intervals"
-homepage = "https://github.com/TheAgencyInstitute/mfn-system"
-repository = "https://github.com/TheAgencyInstitute/mfn-system"
+homepage = "https://memflow.sh"
+repository = "https://github.com/NeoTecDigital/MFN"
 keywords = ["memory", "transitions", "temporal", "sequence", "context"]
 categories = ["algorithms", "science"]
 

@@ -532,7 +532,7 @@ dependencies = [
 
 [[package]]
 name = "layer4-rust-cpe"
-version = "1.1.0"
+version = "2.0.0"
 dependencies = [
  "anyhow",
  "criterion",
@@ -552,7 +552,7 @@ dependencies = [
 
 [[package]]
 name = "layer5-rust-psr"
-version = "1.1.0"
+version = "2.0.0"
 dependencies = [
  "anyhow",
  "base64",
@@ -639,7 +639,7 @@ checksum = "f8ca58f447f06ed17d5fc4043ce1b10dd205e060fb3ce5b979b8ed8e59ff3f79"
 
 [[package]]
 name = "mfn-binary-protocol"
-version = "1.1.0"
+version = "2.0.0"
 dependencies = [
  "mfn-core",
  "serde",
@@ -650,7 +650,7 @@ dependencies = [
 
 [[package]]
 name = "mfn-core"
-version = "1.1.0"
+version = "2.0.0"
 dependencies = [
  "proc-macro2",
  "serde",
@@ -664,7 +664,7 @@ dependencies = [
 
 [[package]]
 name = "mfn-persistence"
-version = "1.1.0"
+version = "2.0.0"
 dependencies = [
  "crc32fast",
  "libc",
@@ -682,7 +682,7 @@ dependencies = [
 
 [[package]]
 name = "mfn_layer2_dsr"
-version = "1.1.0"
+version = "2.0.0"
 dependencies = [
  "anyhow",
  "base64",

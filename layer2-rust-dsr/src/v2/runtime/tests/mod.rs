@@ -36,6 +36,14 @@ fn config(root: &std::path::Path) -> RuntimeConfig {
         embedders_file: None,
         dsr_mapping: mfn_core::v2::DsrMapping::Grown,
         dsr_mapping_mismatch: mfn_core::v2::DsrMappingMismatch::Refuse,
+        topology_mode: mfn_core::v2::TopologyMode::Standalone,
+        tls_cert_file: None,
+        tls_key_file: None,
+        tls_ca_file: None,
+        tls_crl_file: None,
+        peers_file: None,
+        peer_max_inflight: mfn_core::v2::DEFAULT_PEER_MAX_INFLIGHT,
+        allow_remote_embedders: false,
     }
 }
 

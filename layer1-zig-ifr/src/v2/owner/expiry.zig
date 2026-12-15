@@ -58,6 +58,12 @@ fn intent(a: std.mem.Allocator, candidate: candidates.Candidate) ![32]u8 {
 
 fn matches(self: *Engine, candidate: candidates.Candidate) bool {
     const pool = self.registry.pools.get(candidate.pool_id) orelse return false;
-    const node = pool.records.get(@import("../record.zig").positive(candidate.memory_id) catch return false) orelse return false;
-    return @import("../store/lifecycle.zig").matches(node.record, candidate);
+    const id = @import("../record.zig").positive(candidate.memory_id) catch return false;
+    if (pool.records.get(id)) |node| return @import("../store/lifecycle.zig").matches(node.record, candidate);
+    const meta = pool.zone.warm.get(id) orelse return false;
+    const dir = self.registry.data_dir orelse return false;
+    var arena = std.heap.ArenaAllocator.init(self.allocator);
+    defer arena.deinit();
+    const rec = @import("../store/zone_disk.zig").loadWarmRecord(arena.allocator(), dir, pool.id, id, meta.payload_sha256) catch return false;
+    return @import("../store/lifecycle.zig").matches(rec, candidate);
 }

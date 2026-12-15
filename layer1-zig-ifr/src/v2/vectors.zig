@@ -31,3 +31,19 @@ pub fn norm(values: []const f32) !f64 {
     if (squared <= 0 or !std.math.isFinite(squared)) return error.InvalidVector;
     return @sqrt(squared);
 }
+
+pub fn normalizeF64(values: []const f32, out: []f32) !void {
+    if (out.len != values.len) return error.InvalidVector;
+    const len = try norm(values);
+    for (values, out) |value, *dst| dst.* = @floatCast(@as(f64, value) / len);
+}
+
+pub fn encodeF16Unit(a: std.mem.Allocator, values: []const f32, dst: []u8) !void {
+    if (dst.len != values.len * 2) return error.InvalidVector;
+    var stack: [1024]f32 = undefined;
+    const heap = if (values.len > stack.len) try a.alloc(f32, values.len) else null;
+    defer if (heap) |buf| a.free(buf);
+    const buf = heap orelse stack[0..values.len];
+    try normalizeF64(values, buf);
+    try @import("manifold/quant.zig").encodeF16Row(buf, dst);
+}

@@ -17,11 +17,26 @@ pub fn expiry(tx: *Tx, candidate: Candidate, cutoff: u64) !void {
         return;
     };
     const id = try @import("../record.zig").positive(candidate.memory_id);
-    const node = pool.records.get(id) orelse {
+    if (pool.records.get(id)) |node| {
+        if (!matches(node.record, candidate)) {
+            tx.change = .none;
+            return;
+        }
+        try tx.prepareDelete(candidate.pool_id, id);
+        return;
+    }
+    const meta = pool.zone.warm.get(id) orelse {
         tx.change = .none;
         return;
     };
-    if (!matches(node.record, candidate)) {
+    const dir = tx.registry.data_dir orelse {
+        tx.change = .none;
+        return;
+    };
+    var arena = std.heap.ArenaAllocator.init(tx.registry.budget.parent);
+    defer arena.deinit();
+    const rec = try @import("zone.zig").disk.loadWarmRecord(arena.allocator(), dir, pool.id, id, meta.payload_sha256);
+    if (!matches(rec, candidate)) {
         tx.change = .none;
         return;
     }

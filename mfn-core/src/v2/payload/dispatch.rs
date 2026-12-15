@@ -36,6 +36,10 @@ impl Action {
             "admin.checkpoint.release" => Self::CheckpointRelease(parse(value)?),
             "turn.recall" => Self::TurnRecall(parse(value)?),
             "turn.ingest" => Self::TurnIngest(parse(value)?),
+            "admin.embedders.reload" => Self::EmbeddersReload(parse(value)?),
+            "admin.tls.reload" => Self::TlsReload(parse(value)?),
+            "admin.peers.reload" => Self::PeersReload(parse(value)?),
+            "admin.distribution.status" => Self::DistributionStatus(parse(value)?),
             _ => return Err(ContractError::UnknownOperation),
         };
         action.validate()?;

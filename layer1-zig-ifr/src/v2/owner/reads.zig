@@ -28,12 +28,23 @@ fn pool(self: *Engine, name: []const u8, a: std.mem.Allocator, deadline: i128) !
 fn memory(self: *Engine, pool_id: []const u8, memory_id: []const u8, a: std.mem.Allocator, deadline: i128) !std.json.Value {
     const id = try @import("../record.zig").positive(memory_id);
     const now = @import("../../platform/time.zig").micros();
-    const found = try @import("access.zig").peek(self, pool_id, id, now, deadline);
+    const found = try @import("access.zig").peekAny(self, pool_id, id, now, deadline, a);
     defer found.deinit();
-    const body = try found.encode(a);
+    const body = switch (found) {
+        .hot => |view| try view.encode(a),
+        .warm => |rec| try @import("../protocol/output.zig").encode(a, rec, @import("../protocol/json.zig").max_bytes),
+    };
     var result = try std.json.parseFromSliceLeaky(std.json.Value, a, body, .{ .allocate = .alloc_always, .parse_numbers = false });
-    const origins = try found.origins();
-    try result.object.put(a, "durability", try values.owned(a, @import("../record.zig").Durability{ .content = self.journal.status(origins.content), .telemetry = self.journal.status(origins.telemetry) }));
+    const ids = @import("../storage/identity.zig").Identity;
+    const content_origin = switch (found) {
+        .hot => |view| (try view.origins()).content,
+        .warm => |rec| try ids.from(rec.provenance.receipt),
+    };
+    const telemetry_origin = switch (found) {
+        .hot => |view| (try view.origins()).telemetry,
+        .warm => |rec| try ids.from(rec.telemetry_receipt),
+    };
+    try result.object.put(a, "durability", try values.owned(a, @import("../record.zig").Durability{ .content = self.journal.status(content_origin), .telemetry = self.journal.status(telemetry_origin) }));
     try result.object.put(a, "telemetry", .{ .string = "unobserved" });
     return result;
 }
@@ -52,7 +63,7 @@ fn health(self: *Engine, a: std.mem.Allocator, deadline: i128) !std.json.Value {
     const fields = @typeInfo(std.meta.Tag(@import("../protocol/action.zig").Action)).@"enum".fields;
     var capabilities: [fields.len][]const u8 = undefined;
     inline for (fields, 0..) |field, index| capabilities[index] = field.name;
-    return values.owned(a, .{ .layer = @as(u8, 1), .protocol_version = @as(u8, 2), .ready = readiness.ready, .writer_healthy = readiness.writer, .admission_paused = journal.paused, .snapshot_healthy = readiness.snapshots, .runtime_healthy = readiness.runtime, .recovery_complete = readiness.recovery, .capabilities = &capabilities, .internal_capabilities = &[_][]const u8{ "internal.memory.inspect", "internal.memory.expire", "internal.memory.search", "internal.memory.nearest", "internal.memory.lexical", "internal.memory.recent", "internal.pool.inspect", "internal.session.recent", "internal.outbox.scan", "internal.outbox.ack" }, .readiness_blockers = readiness.blockers });
+    return values.owned(a, .{ .layer = @as(u8, 1), .protocol_version = @as(u8, 2), .ready = readiness.ready, .writer_healthy = readiness.writer, .admission_paused = journal.paused, .snapshot_healthy = readiness.snapshots, .runtime_healthy = readiness.runtime, .recovery_complete = readiness.recovery, .capabilities = &capabilities, .internal_capabilities = &[_][]const u8{ "internal.memory.inspect", "internal.memory.expire", "internal.memory.search", "internal.memory.nearest", "internal.memory.nearest_context", "internal.memory.lexical", "internal.memory.recent", "internal.pool.inspect", "internal.session.recent", "internal.outbox.scan", "internal.outbox.ack", "experience.replicate", "internal.zone.demote", "internal.zone.promote", "internal.zone.stats" }, .readiness_blockers = readiness.blockers });
 }
 
 fn stats(self: *Engine, a: std.mem.Allocator, deadline: i128) !std.json.Value {

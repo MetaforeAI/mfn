@@ -2,6 +2,7 @@ const std = @import("std");
 const model = @import("../record.zig");
 const json = @import("../protocol/json.zig");
 const payload = @import("../protocol/payload.zig");
+const proto_zone = @import("../protocol/zone.zig");
 const occ = @import("../store/occurrence.zig");
 const ob = @import("../store/outbox.zig");
 
@@ -19,6 +20,8 @@ pub const ExperiencePut = struct {
     experience_id: []const u8,
     operation_id: []const u8,
     intent_hash: ?[]const u8 = null,
+    origin_node_id: ?[]const u8 = null,
+    origin_seq: ?u64 = null,
     session: payload.Session,
     occurred_at_us: u64,
     predecessor_memory_id: ?[]const u8 = null,
@@ -39,6 +42,40 @@ pub const SessionState = struct {
 pub const OutboxEntry = struct { format_version: u8 = 1, kind: enum { outbox_entry } = .outbox_entry, entry: ob.Entry };
 pub const OutboxAck = struct { format_version: u8 = 1, kind: enum { outbox_ack } = .outbox_ack, up_to_seq: u64 };
 pub const OutboxMeta = struct { format_version: u8 = 1, kind: enum { outbox_meta } = .outbox_meta, acked_seq: u64, next_seq: u64 };
+pub const ZoneDemoteEntry = struct {
+    memory_id: []const u8,
+    payload_sha256: []const u8,
+    stored_bytes: u64,
+    cold_peers: []const []const u8 = &.{},
+};
+pub const ZoneDemote = struct {
+    format_version: u8 = 1,
+    kind: enum { zone_demote } = .zone_demote,
+    pool_id: []const u8,
+    target_zone: proto_zone.TargetZone,
+    demoted_at_us: u64,
+    entries: []const ZoneDemoteEntry,
+};
+pub const ZonePromote = struct {
+    format_version: u8 = 1,
+    kind: enum { zone_promote } = .zone_promote,
+    pool_id: []const u8,
+    warm_ids: []const []const u8,
+    restored_records: []const model.Canonical,
+};
+/// Checkpoint-only Warm row; stored as format 2 (`stored.WarmPut` + binary attachment).
+pub const ZoneWarm = struct { pool_id: []const u8, demoted_at_us: u64, record: model.Canonical };
+pub const ZoneCold = struct {
+    format_version: u8 = 1,
+    kind: enum { zone_cold } = .zone_cold,
+    pool_id: []const u8,
+    memory_id: []const u8,
+    tags: []const []const u8,
+    occurred_at_us: u64,
+    payload_sha256: []const u8,
+    cold_peers: []const []const u8,
+    demoted_at_us: u64,
+};
 pub const Effect = union(enum) {
     pool_put: PoolPut,
     pool_delete: PoolDelete,
@@ -51,6 +88,10 @@ pub const Effect = union(enum) {
     outbox_entry: OutboxEntry,
     outbox_ack: OutboxAck,
     outbox_meta: OutboxMeta,
+    zone_demote: ZoneDemote,
+    zone_promote: ZonePromote,
+    zone_warm: ZoneWarm,
+    zone_cold: ZoneCold,
 };
 
 /// The effect a stored body holds: its JSON `value` and its binary `attachment`.
@@ -61,11 +102,12 @@ pub fn decode(a: std.mem.Allocator, value: std.json.Value, attachment: []const u
     const kind = value.object.get("kind") orelse return error.CorruptStorage;
     if (kind != .string) return error.CorruptStorage;
     const tag = std.meta.stringToEnum(std.meta.Tag(Effect), kind.string) orelse return error.UnsupportedStorage;
-    if (tag != .memory_put and tag != .experience_put and attachment.len != 0) return error.CorruptStorage;
+    if (tag != .memory_put and tag != .experience_put and tag != .zone_warm and attachment.len != 0) return error.CorruptStorage;
     const result: Effect = switch (tag) {
         .pool_put => .{ .pool_put = try decodePool(a, value) },
         .memory_put => .{ .memory_put = try @import("stored.zig").decode(a, value, attachment) },
         .experience_put => .{ .experience_put = try @import("stored_experience.zig").decode(a, value, attachment) },
+        .zone_warm => .{ .zone_warm = try @import("stored.zig").decodeWarm(a, value, attachment) },
         inline else => |selected| @unionInit(Effect, @tagName(selected), try json.typed(@FieldType(Effect, @tagName(selected)), a, value)),
     };
     try checkVersion(result);
@@ -75,7 +117,7 @@ pub fn decode(a: std.mem.Allocator, value: std.json.Value, attachment: []const u
 
 fn checkVersion(result: Effect) !void {
     switch (result) {
-        .memory_put, .experience_put => {}, // Format 2 checked by their decoders.
+        .memory_put, .experience_put, .zone_warm => {}, // Format 2 checked by their decoders.
         inline else => |item| if (item.format_version != 1) return error.UnsupportedStorage,
     }
 }
@@ -125,6 +167,7 @@ pub fn encoded(a: std.mem.Allocator, value: Effect) !@import("stored.zig").Encod
     return switch (value) {
         .memory_put => |item| @import("stored.zig").encode(a, item.pool_id, item.record),
         .experience_put => |item| @import("stored_experience.zig").encode(a, item),
+        .zone_warm => |item| @import("stored.zig").encodeWarm(a, item.pool_id, item.demoted_at_us, item.record),
         inline else => |item| .{ .json = try @import("../protocol/output.zig").encode(a, item, json.max_bytes), .attachment = try a.alloc(u8, 0) },
     };
 }
@@ -144,13 +187,19 @@ pub fn key(buffer: []u8, value: Effect) ![]const u8 {
         .session_state => |s| sessionKey(buffer, s.pool_id, s.session),
         .outbox_entry => |o| outboxKey(buffer, o.entry.outbox_seq),
         .outbox_meta => "\x05ack",
+        .zone_warm => |w| zoneKey(buffer, 6, w.pool_id, try model.positive(w.record.memory.memory_id)),
+        .zone_cold => |c| zoneKey(buffer, 7, c.pool_id, try model.positive(c.memory_id)),
         else => error.CorruptStorage,
     };
 }
 
 pub fn memoryKey(buffer: []u8, pool: []const u8, id: u64) ![]const u8 {
+    return zoneKey(buffer, 1, pool, id);
+}
+
+pub fn zoneKey(buffer: []u8, tag: u8, pool: []const u8, id: u64) ![]const u8 {
     if (buffer.len < pool.len + 10) return error.Capacity;
-    buffer[0] = 1;
+    buffer[0] = tag;
     @memcpy(buffer[1..][0..pool.len], pool);
     buffer[1 + pool.len] = 0;
     std.mem.writeInt(u64, buffer[pool.len + 2 ..][0..8], id, .big);

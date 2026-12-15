@@ -49,7 +49,11 @@ fn array(a: Allocator, items: anytype) Allocator.Error!Value {
 fn object(a: Allocator, item: anytype) Allocator.Error!Value {
     var result: std.json.ObjectMap = .empty;
     inline for (@typeInfo(@TypeOf(item)).@"struct".fields) |field| {
-        try result.put(a, field.name, try value(a, @field(item, field.name)));
+        if (comptime @TypeOf(item) == payload.Put and std.mem.eql(u8, field.name, "context_embedding")) {
+            if (@field(item, field.name)) |ctx| try result.put(a, field.name, try value(a, ctx));
+        } else {
+            try result.put(a, field.name, try value(a, @field(item, field.name)));
+        }
     }
     return .{ .object = result };
 }

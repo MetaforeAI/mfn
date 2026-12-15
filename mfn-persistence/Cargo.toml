@@ -1,6 +1,6 @@
 [package]
 name = "mfn-persistence"
-version = "1.1.0"
+version = "2.0.0"
 edition = "2021"
 license = "BUSL-1.1"
 description = "Bounded per-layer v2 journal and group-commit primitives"

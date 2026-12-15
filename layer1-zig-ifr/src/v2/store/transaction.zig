@@ -7,6 +7,10 @@ const payload = @import("../protocol/payload.zig");
 const occ = @import("occurrence.zig");
 const ob = @import("outbox.zig");
 const exp = @import("transaction_experience.zig");
+const tz = @import("transaction_zone.zig");
+const zone = @import("zone.zig");
+const proto_zone = @import("../protocol/zone.zig");
+const record = @import("../record.zig");
 
 pub const Removal = struct { pool: *Pool, id: u64 };
 pub const Insertion = struct { pool: *Pool, node: *Node, lexical: @import("lexical.zig").PreparedDoc = .{} };
@@ -40,6 +44,10 @@ pub const Change = union(enum) {
     outbox_entry: ob.PreparedPush,
     outbox_ack: u64,
     outbox_meta: exp.OutboxMetaChange,
+    zone_demote: tz.ZoneDemoteChange,
+    zone_promote: tz.ZonePromoteChange,
+    zone_warm_restore: tz.ZoneWarmRestoreChange,
+    zone_cold_restore: tz.ZoneColdRestoreChange,
 };
 
 pub const Transaction = struct {
@@ -58,6 +66,10 @@ pub const Transaction = struct {
     pub const prepareOutboxEntry = implPrepareOutboxEntry;
     pub const prepareOutboxAck = implPrepareOutboxAck;
     pub const prepareOutboxMeta = implPrepareOutboxMeta;
+    pub const prepareZoneDemote = implPrepareZoneDemote;
+    pub const prepareZonePromote = implPrepareZonePromote;
+    pub const prepareZoneWarmRestore = implPrepareZoneWarmRestore;
+    pub const prepareZoneColdRestore = implPrepareZoneColdRestore;
     pub const apply = implApply;
     pub const deinit = finish;
 };
@@ -231,6 +243,62 @@ fn implPrepareOutboxMeta(self: *Transaction, acked_seq: u64, next_seq: u64) !voi
     self.change = .{ .outbox_meta = .{ .acked_seq = acked_seq, .next_seq = next_seq } };
 }
 
+fn implPrepareZoneDemote(self: *Transaction, pool_id: []const u8, target_zone: proto_zone.TargetZone, demoted_at_us: u64, specs: []const tz.DemoteSpec) !void {
+    const budget = self.registry.budget;
+    budget.beginPreparation();
+    prepareZoneDemoteChange(self, pool_id, target_zone, demoted_at_us, specs) catch |err| return budget.classify(err);
+}
+
+fn prepareZoneDemoteChange(self: *Transaction, pool_id: []const u8, target_zone: proto_zone.TargetZone, demoted_at_us: u64, specs: []const tz.DemoteSpec) !void {
+    try check(self);
+    const pool = try findPool(self, pool_id);
+    var staged = try tz.prepareZoneDemote(self.registry, pool, target_zone, demoted_at_us, specs);
+    errdefer tz.abortZoneDemote(self.registry.budget, &staged);
+    try check(self);
+    self.change = .{ .zone_demote = staged };
+}
+
+fn implPrepareZonePromote(self: *Transaction, pool_id: []const u8, bodies: []const []const u8) !void {
+    const budget = self.registry.budget;
+    budget.beginPreparation();
+    prepareZonePromoteChange(self, pool_id, bodies) catch |err| return budget.classify(err);
+}
+
+fn prepareZonePromoteChange(self: *Transaction, pool_id: []const u8, bodies: []const []const u8) !void {
+    try check(self);
+    const pool = try findPool(self, pool_id);
+    var staged = try tz.prepareZonePromote(self.registry, pool, bodies);
+    errdefer tz.abortZonePromote(self.registry.budget, &staged);
+    try check(self);
+    self.change = .{ .zone_promote = staged };
+}
+
+fn implPrepareZoneWarmRestore(self: *Transaction, pool_id: []const u8, rec: record.Canonical, demoted_at_us: u64) !void {
+    const budget = self.registry.budget;
+    budget.beginPreparation();
+    prepareZoneWarmRestoreChange(self, pool_id, rec, demoted_at_us) catch |err| return budget.classify(err);
+}
+
+fn prepareZoneWarmRestoreChange(self: *Transaction, pool_id: []const u8, rec: record.Canonical, demoted_at_us: u64) !void {
+    try check(self);
+    const pool = try findPool(self, pool_id);
+    const staged = try tz.prepareZoneWarmRestore(self.registry, pool, rec, demoted_at_us);
+    self.change = .{ .zone_warm_restore = staged };
+}
+
+fn implPrepareZoneColdRestore(self: *Transaction, pool_id: []const u8, id: u64, tags: []const []const u8, occurred_at_us: u64, sha: [32]u8, peers: []const []const u8, demoted_at_us: u64) !void {
+    const budget = self.registry.budget;
+    budget.beginPreparation();
+    prepareZoneColdRestoreChange(self, pool_id, id, tags, occurred_at_us, sha, peers, demoted_at_us) catch |err| return budget.classify(err);
+}
+
+fn prepareZoneColdRestoreChange(self: *Transaction, pool_id: []const u8, id: u64, tags: []const []const u8, occurred_at_us: u64, sha: [32]u8, peers: []const []const u8, demoted_at_us: u64) !void {
+    try check(self);
+    const pool = try findPool(self, pool_id);
+    const staged = try tz.prepareZoneColdRestore(self.registry, pool, id, tags, occurred_at_us, sha, peers, demoted_at_us);
+    self.change = .{ .zone_cold_restore = staged };
+}
+
 fn findPool(self: *Transaction, id: []const u8) !*Pool {
     try @import("../validation.zig").poolId(id);
     return self.registry.pools.get(id) orelse error.PoolNotFound;
@@ -245,19 +313,40 @@ fn implApply(self: *Transaction) void {
         .pool_put => |p| applyPoolPut(state, p),
         .pool_delete => |d| applyPoolDelete(state, d),
         .pool_incarnation => |inc| exp.applyIncarnation(state, inc.key, inc.pool_id, inc.incarnation),
-        .put => |*put| {
-            if (!put.pool.records.contains(put.node.id)) state.record_count += 1;
-            put.pool.replace(state.budget, put.node, &put.lexical);
-        },
-        .remove => |removal| if (removal.pool.remove(state.budget, removal.id)) {
-            state.record_count -= 1;
-        },
+        .put => |*put| applyPut(state, put),
+        .remove => |removal| applyRemove(state, removal),
         .experience => |*e| exp.applyExperience(state, e),
         .session_restore => |*s| s.pool.occurrences.applyRestore(state.budget, &s.session),
         .outbox_entry => |*e| state.outbox.applyPush(state.budget, e),
         .outbox_ack => |seq| state.outbox.ack(state.budget, seq),
         .outbox_meta => |m| state.outbox.restoreMeta(state.budget, m.acked_seq, m.next_seq),
+        .zone_demote => |*z| tz.applyZoneDemote(state, z),
+        .zone_promote => |*z| tz.applyZonePromote(state, z),
+        .zone_warm_restore => |*z| tz.applyZoneWarmRestore(state, z),
+        .zone_cold_restore => |*z| tz.applyZoneColdRestore(state, z),
     }
+}
+
+fn applyPut(state: *State, put: *Insertion) void {
+    const was_hot = put.pool.records.contains(put.node.id);
+    const was_warm = put.pool.zone.removeWarm(state.budget, put.node.id);
+    _ = put.pool.zone.removeCold(state.budget, put.node.id);
+    if (was_warm) if (state.data_dir) |dir| zone.disk.removeWarmFile(dir, put.pool.id, put.node.id);
+    if (!was_hot and !was_warm) state.record_count += 1;
+    put.pool.replace(state.budget, put.node, &put.lexical);
+}
+
+fn applyRemove(state: *State, removal: Removal) void {
+    if (removal.pool.remove(state.budget, removal.id)) {
+        state.record_count -= 1;
+        return;
+    }
+    if (removal.pool.zone.removeWarm(state.budget, removal.id)) {
+        if (state.data_dir) |dir| zone.disk.removeWarmFile(dir, removal.pool.id, removal.id);
+        state.record_count -= 1;
+        return;
+    }
+    _ = removal.pool.zone.removeCold(state.budget, removal.id);
 }
 
 fn applyPoolPut(state: *State, p: PoolPutChange) void {
@@ -271,7 +360,8 @@ fn applyPoolPut(state: *State, p: PoolPutChange) void {
 
 fn applyPoolDelete(state: *State, d: PoolDeleteChange) void {
     if (d.pool) |pool| {
-        state.record_count -= pool.records.count();
+        state.record_count -= pool.records.count() + pool.zone.warm.count();
+        if (state.data_dir) |dir| zone.removePoolWarmFiles(dir, pool.id, &pool.zone.warm);
         _ = state.pools.remove(pool.id);
         pool.deinit(state.budget);
     }
@@ -300,6 +390,10 @@ fn abortChange(b: *@import("budget.zig").Budget, change: *Change) void {
         .experience => |*e| exp.abortExperience(b, e),
         .session_restore => |*s| s.session.abort(b),
         .outbox_entry => |*e| e.abort(b),
+        .zone_demote => |*z| tz.abortZoneDemote(b, z),
+        .zone_promote => |*z| tz.abortZonePromote(b, z),
+        .zone_warm_restore => |*z| tz.abortZoneWarmRestore(b, z),
+        .zone_cold_restore => |*z| tz.abortZoneColdRestore(b, z),
         else => {},
     }
 }

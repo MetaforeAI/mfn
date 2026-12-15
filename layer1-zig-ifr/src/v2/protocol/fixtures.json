@@ -391,6 +391,42 @@
         }
       },
       "sha256": "a0a9687de48aedf191173c4f443682f7257a4a5dd6065bb3c43cb8ede7e6412e"
+    },
+    {
+      "request": {
+        "version": 2,
+        "request_id": "admin_embedders_reload",
+        "operation": "admin.embedders.reload",
+        "payload": {}
+      },
+      "supported": false
+    },
+    {
+      "request": {
+        "version": 2,
+        "request_id": "admin_tls_reload",
+        "operation": "admin.tls.reload",
+        "payload": {}
+      },
+      "supported": false
+    },
+    {
+      "request": {
+        "version": 2,
+        "request_id": "admin_peers_reload",
+        "operation": "admin.peers.reload",
+        "payload": {}
+      },
+      "supported": false
+    },
+    {
+      "request": {
+        "version": 2,
+        "request_id": "admin_distribution_status",
+        "operation": "admin.distribution.status",
+        "payload": {}
+      },
+      "supported": false
     }
   ],
   "invalid_payloads": [

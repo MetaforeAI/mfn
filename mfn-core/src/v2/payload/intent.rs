@@ -25,6 +25,10 @@ impl Action {
             Self::CheckpointRelease(_) => "admin.checkpoint.release",
             Self::TurnRecall(_) => "turn.recall",
             Self::TurnIngest(_) => "turn.ingest",
+            Self::EmbeddersReload(_) => "admin.embedders.reload",
+            Self::TlsReload(_) => "admin.tls.reload",
+            Self::PeersReload(_) => "admin.peers.reload",
+            Self::DistributionStatus(_) => "admin.distribution.status",
         }
     }
 }

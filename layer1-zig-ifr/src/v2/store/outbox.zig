@@ -13,11 +13,15 @@ pub const Entry = struct {
     experience_id: []const u8,
     operation_id: []const u8,
     intent_hash: ?[]const u8 = null,
+    origin_node_id: ?[]const u8 = null,
+    origin_seq: ?u64 = null,
     session: payload.Session,
     session_head: u64,
     occurred_at_us: u64,
     memory_ids: []const []const u8,
     previous: []const []const u8,
+
+    pub const jsonStringify = stringifyEntry;
 };
 
 pub const ScanPage = struct {
@@ -119,9 +123,10 @@ fn implRestoreMeta(self: *Outbox, b: *Budget, acked_seq: u64, next_seq: u64) voi
     self.ack(b, acked_seq);
 }
 
-fn implScan(self: *const Outbox, a: std.mem.Allocator, after_seq: u64, limit: usize) !ScanPage {
+fn implScan(self: *const Outbox, a: std.mem.Allocator, after_seq: u64, limit: usize, local_only: bool) !ScanPage {
     const start = firstAfter(self.entries.items, after_seq);
-    const available = self.entries.items.len - start;
+    const tail = self.entries.items[start..];
+    const available = countMatching(tail, local_only);
     const count = @min(available, limit);
     const out = try a.alloc(Entry, count);
     var built: usize = 0;
@@ -129,9 +134,11 @@ fn implScan(self: *const Outbox, a: std.mem.Allocator, after_seq: u64, limit: us
         for (out[0..built]) |item| freeEntry(a, item);
         a.free(out);
     }
-    for (self.entries.items[start .. start + count], 0..) |item, idx| {
-        out[idx] = try cloneEntry(a, item);
-        built = idx + 1;
+    for (tail) |item| {
+        if (built == count) break;
+        if (local_only and item.origin_node_id != null) continue;
+        out[built] = try cloneEntry(a, item);
+        built += 1;
     }
     return .{
         .acked_seq = self.acked_seq,
@@ -140,6 +147,38 @@ fn implScan(self: *const Outbox, a: std.mem.Allocator, after_seq: u64, limit: us
         .has_more = available > count,
         .entries = out,
     };
+}
+
+fn countMatching(items: []const Entry, local_only: bool) usize {
+    if (!local_only) return items.len;
+    var count: usize = 0;
+    for (items) |item| if (item.origin_node_id == null) {
+        count += 1;
+    };
+    return count;
+}
+
+fn isOriginField(name: []const u8) bool {
+    return std.mem.eql(u8, name, "origin_node_id") or std.mem.eql(u8, name, "origin_seq");
+}
+
+fn stringifyEntry(self: Entry, s: *std.json.Stringify) !void {
+    try s.beginObject();
+    inline for (@typeInfo(Entry).@"struct".fields) |field| {
+        if (comptime !isOriginField(field.name)) {
+            try s.objectField(field.name);
+            try s.write(@field(self, field.name));
+        }
+    }
+    if (self.origin_node_id) |node| {
+        try s.objectField("origin_node_id");
+        try s.write(node);
+    }
+    if (self.origin_seq) |seq| {
+        try s.objectField("origin_seq");
+        try s.write(seq);
+    }
+    try s.endObject();
 }
 
 fn firstAfter(items: []const Entry, after_seq: u64) usize {
@@ -167,6 +206,8 @@ pub fn cloneEntry(a: std.mem.Allocator, item: Entry) !Entry {
     errdefer a.free(op_id);
     const intent_hash = if (item.intent_hash) |hash| try a.dupe(u8, hash) else null;
     errdefer if (intent_hash) |hash| a.free(hash);
+    const origin_node_id = if (item.origin_node_id) |node| try a.dupe(u8, node) else null;
+    errdefer if (origin_node_id) |node| a.free(node);
     const sid = try a.dupe(u8, item.session.id);
     errdefer a.free(sid);
     const mems = try occ.cloneStrings(a, item.memory_ids);
@@ -179,6 +220,8 @@ pub fn cloneEntry(a: std.mem.Allocator, item: Entry) !Entry {
         .experience_id = exp_id,
         .operation_id = op_id,
         .intent_hash = intent_hash,
+        .origin_node_id = origin_node_id,
+        .origin_seq = item.origin_seq,
         .session = .{ .kind = item.session.kind, .id = sid },
         .session_head = item.session_head,
         .occurred_at_us = item.occurred_at_us,
@@ -192,6 +235,7 @@ pub fn freeEntry(a: std.mem.Allocator, item: Entry) void {
     a.free(item.experience_id);
     a.free(item.operation_id);
     if (item.intent_hash) |hash| a.free(hash);
+    if (item.origin_node_id) |node| a.free(node);
     a.free(item.session.id);
     occ.freeStrings(a, item.memory_ids);
     occ.freeStrings(a, item.previous);

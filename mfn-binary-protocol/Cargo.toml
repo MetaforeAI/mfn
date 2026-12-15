@@ -1,11 +1,11 @@
 [package]
 name = "mfn-binary-protocol"
-version = "1.1.0"
+version = "2.0.0"
 edition = "2021"
-authors = ["MFN Development Team"]
+authors = ["NeoTec, LLC"]
 description = "MFN 2.0 bounded strict JSON native frames and correlation"
 license = "BUSL-1.1"
-repository = "https://github.com/mfn/telepathy"
+repository = "https://github.com/NeoTecDigital/MFN"
 keywords = ["binary", "protocol", "serialization", "memory", "performance"]
 categories = ["encoding", "network-programming", "data-structures"]
 

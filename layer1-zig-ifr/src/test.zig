@@ -13,6 +13,8 @@ test {
     _ = @import("v2/store/concurrency_test.zig");
     _ = @import("v2/store/resolve_test.zig");
     _ = @import("v2/store/nearest_test.zig");
+    _ = @import("v2/store/vector_index_test.zig");
+    _ = @import("v2/store/context_index_test.zig");
     _ = @import("v2/store/tokenize_test.zig");
     _ = @import("v2/store/lexical_test.zig");
     _ = @import("v2/owner/durable_test.zig");
@@ -27,5 +29,7 @@ test {
     _ = @import("v2/owner/nearest_test.zig");
     _ = @import("v2/owner/expiry_test.zig");
     _ = @import("v2/owner/experience_test.zig");
+    _ = @import("v2/owner/experience_replicate_test.zig");
+    _ = @import("v2/owner/zone_test.zig");
     _ = @import("v2/runtime/cors.zig");
 }

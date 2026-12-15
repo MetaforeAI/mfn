@@ -19,6 +19,10 @@
     "admin.flush": {"layers": [1, 2, 3, 4, 5], "mutation": false, "pool": false, "public": true},
     "admin.snapshot": {"layers": [1, 2, 3, 4, 5], "mutation": false, "pool": false, "public": true},
     "admin.checkpoint.pin": {"layers": [1, 2, 3, 4, 5], "mutation": false, "pool": false, "public": true},
-    "admin.checkpoint.release": {"layers": [1, 2, 3, 4, 5], "mutation": false, "pool": false, "public": true}
+    "admin.checkpoint.release": {"layers": [1, 2, 3, 4, 5], "mutation": false, "pool": false, "public": true},
+    "admin.embedders.reload": {"layers": [], "mutation": false, "pool": false, "public": true},
+    "admin.tls.reload": {"layers": [], "mutation": false, "pool": false, "public": true},
+    "admin.peers.reload": {"layers": [], "mutation": false, "pool": false, "public": true},
+    "admin.distribution.status": {"layers": [], "mutation": false, "pool": false, "public": true}
   }
 }

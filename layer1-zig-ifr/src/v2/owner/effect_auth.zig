@@ -18,19 +18,57 @@ pub fn validate(effect: e.Effect, generation: uuid.Uuid, boundary: u64, event: ?
             s.session.validate() catch return error.CorruptStorage;
         },
         .outbox_entry => |o| {
+            const p = @import("../protocol/payload.zig");
             if (o.entry.outbox_seq == 0 or o.entry.pool_incarnation == 0 or o.entry.session_head == 0) return error.CorruptStorage;
             o.entry.session.validate() catch return error.CorruptStorage;
-            if (!@import("../protocol/payload.zig").validIntentHash(o.entry.intent_hash)) return error.CorruptStorage;
+            if (!p.validIntentHash(o.entry.intent_hash) or !p.validOrigin(o.entry.origin_node_id, o.entry.origin_seq)) return error.CorruptStorage;
         },
         .outbox_meta => |m| if (m.next_seq == 0) return error.CorruptStorage,
+        .zone_demote => |z| try zoneDemote(z),
+        .zone_promote => |z| try zonePromote(z, generation, boundary),
+        .zone_warm => |w| try record(w.record, generation, boundary, null),
+        .zone_cold => |c| try zoneCold(c),
         else => {},
     }
 }
 
+fn zoneDemote(z: e.ZoneDemote) !void {
+    const pz = @import("../protocol/zone.zig");
+    if (z.entries.len > pz.max_demote_ids) return error.CorruptStorage;
+    for (z.entries) |entry| {
+        _ = @import("../record.zig").positive(entry.memory_id) catch return error.CorruptStorage;
+        if (!pz.isLowerHex64(entry.payload_sha256) or entry.stored_bytes == 0) return error.CorruptStorage;
+        if (z.target_zone == .cold) try validateColdPeers(entry.cold_peers);
+    }
+}
+
+fn validateColdPeers(peers: []const []const u8) !void {
+    const pz = @import("../protocol/zone.zig");
+    const p = @import("../protocol/payload.zig");
+    if (peers.len == 0 or peers.len > pz.max_cold_replicas) return error.CorruptStorage;
+    for (peers) |peer| if (!p.validOriginNodeId(peer)) return error.CorruptStorage;
+}
+
+fn zonePromote(z: e.ZonePromote, generation: uuid.Uuid, boundary: u64) !void {
+    const pz = @import("../protocol/zone.zig");
+    if (z.warm_ids.len + z.restored_records.len > pz.max_promote_ids) return error.CorruptStorage;
+    for (z.warm_ids) |id| _ = @import("../record.zig").positive(id) catch return error.CorruptStorage;
+    for (z.restored_records) |item| try record(item, generation, boundary, null);
+}
+
+fn zoneCold(c: e.ZoneCold) !void {
+    const pz = @import("../protocol/zone.zig");
+    _ = @import("../record.zig").positive(c.memory_id) catch return error.CorruptStorage;
+    @import("../validation.zig").tags(c.tags) catch return error.CorruptStorage;
+    if (!pz.isLowerHex64(c.payload_sha256)) return error.CorruptStorage;
+    try validateColdPeers(c.cold_peers);
+}
+
 fn experience(exp: e.ExperiencePut, generation: uuid.Uuid, boundary: u64, event: ?ids.Identity) !void {
+    const p = @import("../protocol/payload.zig");
     if (exp.records.len == 0 or exp.records.len > 4) return error.CorruptStorage;
     if (exp.pool_incarnation == 0 or exp.session_head == 0 or exp.outbox_seq == 0) return error.CorruptStorage;
-    if (!@import("../protocol/payload.zig").validIntentHash(exp.intent_hash)) return error.CorruptStorage;
+    if (!p.validIntentHash(exp.intent_hash) or !p.validOrigin(exp.origin_node_id, exp.origin_seq)) return error.CorruptStorage;
     for (exp.records) |item| try record(item, generation, boundary, event);
 }
 

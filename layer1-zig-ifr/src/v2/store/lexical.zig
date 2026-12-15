@@ -8,6 +8,8 @@ const Lexical = @import("../protocol/private.zig").Lexical;
 const Canonical = @import("../record.zig").Canonical;
 const attention = @import("../telemetry/attention.zig");
 const search = @import("search.zig");
+const zone = @import("zone.zig");
+const zone_scan = @import("zone_scan.zig");
 const tokenize = @import("tokenize.zig");
 const time = @import("../../platform/time.zig");
 
@@ -58,6 +60,8 @@ pub const Index = struct {
     pub const deinit = destroyIndex;
     pub const prepareOne = implPrepareOne;
     pub const prepareBatch = implPrepareBatch;
+    pub const prepareSlice = implPrepareSlice;
+    pub const freePreparedSlice = implFreePreparedSlice;
     pub const applyDoc = implApplyDoc;
     pub const remove = implRemove;
 };
@@ -140,6 +144,31 @@ fn implPrepareBatch(self: *Index, b: *Budget, nodes: []const *Node, replacing_co
     }
     try reserveBatch(self, a, batch.docs[0..batch.count], replacing_count);
     return batch;
+}
+
+fn implPrepareSlice(self: *Index, b: *Budget, nodes: []const *Node, replacing_count: usize) ![]PreparedDoc {
+    if (nodes.len == 0) return &.{};
+    const a = b.allocator();
+    const docs = try a.alloc(PreparedDoc, nodes.len);
+    var built: usize = 0;
+    errdefer {
+        for (docs[0..built]) |*doc| freePreparedDoc(a, doc);
+        a.free(docs);
+    }
+    for (nodes, 0..) |node, idx| {
+        docs[idx] = try buildPreparedDoc(a, node);
+        built = idx + 1;
+        node.doc_len = docs[idx].doc_len;
+    }
+    try reserveBatch(self, a, docs, replacing_count);
+    return docs;
+}
+
+fn implFreePreparedSlice(b: *Budget, docs: []PreparedDoc) void {
+    if (docs.len == 0) return;
+    const a = b.allocator();
+    for (docs) |*doc| freePreparedDoc(a, doc);
+    a.free(docs);
 }
 
 fn buildPreparedDoc(a: std.mem.Allocator, node: *const Node) !PreparedDoc {
@@ -255,6 +284,10 @@ pub fn scan(self: *Registry, a: std.mem.Allocator, pool_id: []const u8, input: L
     try collectExact(pool, input, now, clock, &result);
     const live_count = pool.records.count();
     if (live_count > 0) try collectLexical(a, pool, input, live_count, now, clock, &result);
+    const hot_hits = result.exact.count + result.lexical.count;
+    if (zone.shouldScanWarm(pool, hot_hits, input.limit, input.since_us, input.until_us)) {
+        try zone_scan.scanLexical(a, self.data_dir, pool, input, now, clock, &result);
+    }
     if (clock.passed()) return error.Deadline;
     self.matches +|= result.exact.count + result.lexical.count;
     return result;
@@ -269,6 +302,7 @@ fn collectExact(pool: *Pool, input: Lexical, now: u64, clock: anytype, result: *
         result.records_examined += 1;
         next = node.next;
         if (attention.expired(node.record.memory.retention, now)) continue;
+        if (!zone.inWindow(node.record.occurred_at_us, input.since_us, input.until_us)) continue;
         if (!std.mem.eql(u8, node.record.memory.content, input.query)) continue;
         if (!search.tagged(node.record.memory.tags, input.tags)) continue;
         const hit: search.Hit = .{ .memory_id = node.id, .activation = attention.decay(node.record.attention, now) };
@@ -341,6 +375,7 @@ fn accumulateWordTerm(a: std.mem.Allocator, pool: *const Pool, candidates: *std.
 fn offerCandidate(result: *Results, node: *const Node, acc: Accum, input: Lexical, stats: QueryStats, now: u64) void {
     const memory = node.record.memory;
     if (attention.expired(memory.retention, now)) return;
+    if (!zone.inWindow(node.record.occurred_at_us, input.since_us, input.until_us)) return;
     if (!search.tagged(memory.tags, input.tags)) return;
     if (inExact(result.exact.hits[0..result.exact.count], node.id)) return;
     const coverage = if (stats.total_word_idf > 0.0) std.math.clamp(acc.word_idf_sum / stats.total_word_idf, 0.0, 1.0) else 0.0;
@@ -406,7 +441,7 @@ fn earlierExact(a: search.Hit, b: search.Hit) bool {
     return a.activation > b.activation or (a.activation == b.activation and a.memory_id < b.memory_id);
 }
 
-fn earlierHit(a: Hit, b: Hit) bool {
+pub fn earlierHit(a: Hit, b: Hit) bool {
     if (key(a.score) != key(b.score)) return key(a.score) > key(b.score);
     if (key(a.salience) != key(b.salience)) return key(a.salience) > key(b.salience);
     return a.memory_id < b.memory_id;

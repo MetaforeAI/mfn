@@ -1,6 +1,10 @@
 const std = @import("std");
 const e = @import("effect.zig");
 const cp = @import("apply_checkpoint.zig");
+const zcp = @import("zone_checkpoint.zig");
+const tz = @import("../store/transaction_zone.zig");
+const zone = @import("../store/zone.zig");
+const model = @import("../record.zig");
 
 pub fn prepare(tx: *@import("../store/transaction.zig").Transaction, effect: e.Effect, a: std.mem.Allocator) !void {
     switch (effect) {
@@ -19,7 +23,44 @@ pub fn prepare(tx: *@import("../store/transaction.zig").Transaction, effect: e.E
         .outbox_entry => |o| try tx.prepareOutboxEntry(o.entry),
         .outbox_ack => |ack| try tx.prepareOutboxAck(ack.up_to_seq),
         .outbox_meta => |m| try tx.prepareOutboxMeta(m.acked_seq, m.next_seq),
+        .zone_demote => |z| try prepareZoneDemote(tx, z, a),
+        .zone_promote => |z| try prepareZonePromote(tx, z, a),
+        .zone_warm => |w| try tx.prepareZoneWarmRestore(w.pool_id, w.record, w.demoted_at_us),
+        .zone_cold => |c| try tx.prepareZoneColdRestore(c.pool_id, try model.positive(c.memory_id), c.tags, c.occurred_at_us, try zone.parseHex32(c.payload_sha256), c.cold_peers, c.demoted_at_us),
     }
+}
+
+fn prepareZoneDemote(tx: *@import("../store/transaction.zig").Transaction, z: e.ZoneDemote, a: std.mem.Allocator) !void {
+    const specs = try a.alloc(tz.DemoteSpec, z.entries.len);
+    defer a.free(specs);
+    for (z.entries, 0..) |entry, idx| {
+        specs[idx] = .{
+            .id = try model.positive(entry.memory_id),
+            .payload_sha256 = try zone.parseHex32(entry.payload_sha256),
+            .stored_bytes = entry.stored_bytes,
+            .cold_peers = entry.cold_peers,
+        };
+    }
+    try tx.prepareZoneDemote(z.pool_id, z.target_zone, z.demoted_at_us, specs);
+}
+
+fn prepareZonePromote(tx: *@import("../store/transaction.zig").Transaction, z: e.ZonePromote, a: std.mem.Allocator) !void {
+    var arena = std.heap.ArenaAllocator.init(a);
+    defer arena.deinit();
+    const aa = arena.allocator();
+    const pool = tx.registry.pools.get(z.pool_id) orelse return error.PoolNotFound;
+    var bodies: std.ArrayList([]const u8) = .empty;
+    for (z.warm_ids) |mem_id| {
+        const id = try model.positive(mem_id);
+        const meta = pool.zone.warm.get(id) orelse continue;
+        const dir = tx.registry.data_dir orelse return error.CorruptStorage;
+        const rec = try zone.disk.loadWarmRecord(aa, dir, pool.id, id, meta.payload_sha256);
+        try bodies.append(aa, try @import("../protocol/output.zig").encode(aa, rec, @import("../protocol/json.zig").max_bytes));
+    }
+    for (z.restored_records) |rec| {
+        try bodies.append(aa, try @import("../protocol/output.zig").encode(aa, rec, @import("../protocol/json.zig").max_bytes));
+    }
+    try tx.prepareZonePromote(z.pool_id, bodies.items);
 }
 
 fn prepareExperience(tx: *@import("../store/transaction.zig").Transaction, exp: e.ExperiencePut, a: std.mem.Allocator) !void {
@@ -50,6 +91,8 @@ fn prepareExperience(tx: *@import("../store/transaction.zig").Transaction, exp: 
         .experience_id = exp.experience_id,
         .operation_id = exp.operation_id,
         .intent_hash = exp.intent_hash,
+        .origin_node_id = exp.origin_node_id,
+        .origin_seq = exp.origin_seq,
         .session = exp.session,
         .session_head = exp.session_head,
         .occurred_at_us = exp.occurred_at_us,
@@ -63,18 +106,32 @@ pub fn checkpoint(tx: *@import("../storage/lmdb.zig").Transaction, effect: e.Eff
     var buffer: [256]u8 = undefined;
     switch (effect) {
         .pool_put => |pool| return cp.applyPoolPut(tx, pool, a),
-        .memory_put, .pool_incarnation, .session_state, .outbox_entry, .outbox_meta => {
+        .memory_put => |memory| {
+            const k = try e.key(&buffer, effect);
+            const bytes = try e.row(a, effect);
+            defer a.free(bytes);
+            try tx.put(tx.env.canonical, k, bytes, false);
+            try zcp.deleteZoneRows(tx, memory.pool_id, try model.positive(memory.record.memory.memory_id));
+            return k.len + bytes.len;
+        },
+        .pool_incarnation, .session_state, .outbox_entry, .outbox_meta, .zone_warm, .zone_cold => {
             const k = try e.key(&buffer, effect);
             const bytes = try e.row(a, effect);
             defer a.free(bytes);
             try tx.put(tx.env.canonical, k, bytes, false);
             return k.len + bytes.len;
         },
-        .memory_delete => |memory| try tx.delete(tx.env.canonical, try e.memoryKey(&buffer, memory.pool_id, try @import("../record.zig").positive(memory.memory_id))),
+        .memory_delete => |memory| {
+            const id = try model.positive(memory.memory_id);
+            try tx.delete(tx.env.canonical, try e.memoryKey(&buffer, memory.pool_id, id));
+            try zcp.deleteZoneRows(tx, memory.pool_id, id);
+        },
         .pool_delete => |pool| return cp.applyPoolDelete(tx, pool, a),
         .memory_expire => |expiry| return @import("checkpoint_lifecycle.zig").apply(tx, expiry, a),
         .experience_put => |exp| return cp.applyExperience(tx, exp, a),
         .outbox_ack => |ack| return cp.applyOutboxAck(tx, ack, a),
+        .zone_demote => |z| return zcp.applyZoneDemote(tx, z, a),
+        .zone_promote => |z| return zcp.applyZonePromote(tx, z, a),
     }
     return 128; // Deletes are bounded separately in 128-row prefix transactions.
 }

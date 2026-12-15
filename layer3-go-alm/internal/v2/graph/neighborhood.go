@@ -32,6 +32,7 @@ type activated struct {
 	Strength float64     `json:"strength"`
 	Total    float64     `json:"total"`
 	Path     *spreadPath `json:"path"`
+	bridged  bool
 }
 
 type neighborhoodResult struct {
@@ -53,18 +54,20 @@ type pulse struct {
 
 // walk is one bounded spreading activation.
 type walk struct {
-	p        *pool
-	q        contracts.Neighborhood
-	config   Config
-	now      uint64
-	deadline time.Time
-	nodes    map[string]*activated
-	expanded map[string]bool
-	levels   map[string]uint8 // depth at which each node was first reached
-	reached  int              // non-seed nodes admitted, bounded by max_nodes
-	flat     bool
-	expired  bool
-	result   neighborhoodResult
+	p              *pool
+	q              contracts.Neighborhood
+	config         Config
+	now            uint64
+	deadline       time.Time
+	nodes          map[string]*activated
+	expanded       map[string]bool
+	bridgedHubs    map[string]bool
+	levels         map[string]uint8 // depth at which each node was first reached
+	reached        int              // non-seed nodes admitted, bounded by max_nodes
+	bridgeHubCount int
+	flat           bool
+	expired        bool
+	result         neighborhoodResult
 }
 
 // Neighborhood spreads the seeds' cue activation over decayed links to the configured
@@ -83,7 +86,7 @@ func (s *State) Neighborhood(name string, q contracts.Neighborhood, now uint64, 
 		return nil, err
 	}
 	w := &walk{p: p, q: q, config: s.config, now: now, flat: contracts.FlatDecay(q.Decay), deadline: deadline,
-		nodes: map[string]*activated{}, expanded: map[string]bool{}, levels: map[string]uint8{},
+		nodes: map[string]*activated{}, expanded: map[string]bool{}, bridgedHubs: map[string]bool{}, levels: map[string]uint8{},
 		result: neighborhoodResult{Nodes: []activated{}, MissingSeeds: []string{}}}
 	w.run()
 	w.finish()
@@ -91,9 +94,13 @@ func (s *State) Neighborhood(name string, q contracts.Neighborhood, now uint64, 
 }
 
 func (w *walk) run() {
-	frontier := w.direct(w.seeds())
+	d1 := w.direct(w.seeds())
+	frontier := d1
 	for depth := uint8(2); uint64(depth) <= w.config.Hebbian.MaxDepth && len(frontier) != 0 && !w.expired; depth++ {
 		frontier = w.level(frontier, depth)
+	}
+	if w.config.Hebbian.MaxDepth >= 2 && !w.expired {
+		w.bridgeSubjects(d1, frontier)
 	}
 }
 
@@ -108,6 +115,7 @@ func (w *walk) seeds() []pulse {
 		}
 		w.nodes[seed.MemoryID] = &activated{MemoryID: seed.MemoryID, Cue: seed.Cue}
 		w.expanded[seed.MemoryID], w.levels[seed.MemoryID] = true, 0
+		w.recordExpandedHub(seed.MemoryID)
 		frontier = append(frontier, pulse{seed.MemoryID, seed.MemoryID, seed.Cue})
 	}
 	return byOutgoing(frontier)
@@ -119,6 +127,7 @@ func (w *walk) seeds() []pulse {
 func (w *walk) level(frontier []pulse, depth uint8) []pulse {
 	next := map[string]*pulse{}
 	for _, from := range frontier {
+		w.recordExpandedHub(from.id)
 		for _, link := range w.strongest(from.id, depth-1) {
 			w.deliver(from, link, depth, next)
 		}
@@ -174,6 +183,9 @@ func (w *walk) finish() {
 	for id, node := range w.nodes {
 		node.Strength = hebbian.strength(w.p, id, w.now, w.flat)
 		node.Total = (node.Cue + node.Spread) * node.Strength
+	}
+	w.capBridgedBelowNonBridged()
+	for _, node := range w.nodes {
 		if node.Total >= hebbian.Threshold {
 			w.result.Nodes = append(w.result.Nodes, *node)
 		}

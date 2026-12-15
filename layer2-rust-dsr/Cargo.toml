@@ -1,8 +1,8 @@
 [package]
 name = "mfn_layer2_dsr"
-version = "1.1.0"
+version = "2.0.0"
 edition = "2021"
-authors = ["MFN Team <team@mfn.dev>"]
+authors = ["NeoTec, LLC"]
 description = "Memory Flow Network Layer 2: the learned mapping over each pool's vector space"
 license = "BUSL-1.1"
 

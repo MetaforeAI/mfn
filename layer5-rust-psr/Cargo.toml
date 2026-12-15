@@ -1,8 +1,8 @@
 [package]
 name = "layer5-rust-psr"
-version = "1.1.0"
+version = "2.0.0"
 edition = "2021"
-authors = ["MetaFore"]
+authors = ["NeoTec, LLC"]
 license = "BUSL-1.1"
 description = "Layer 5: pure structural shape registry (Format 5) over L3 together and L4 then subgraphs"
 

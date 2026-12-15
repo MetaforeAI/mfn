@@ -33,6 +33,7 @@ pub fn open(a: std.mem.Allocator, path: []const u8) !Recovered {
     errdefer journal.ledger.deinit(a);
     const registry = try Registry.create(a, @import("../store/budget.zig").maximum_bytes);
     errdefer registry.deinit();
+    registry.data_dir = try @import("../storage/io.zig").Dir.open(path);
     const source = try view.View.open(a, disk.dir, disk.root.value.body);
     defer source.close();
     var consumer: Consumer = .{ .journal = journal, .registry = registry, .now_us = @import("../../platform/time.zig").micros() };
@@ -96,4 +97,22 @@ fn apply(self: *Consumer, item: effect.Effect) !void {
     defer tx.deinit();
     try @import("apply.zig").prepare(&tx, item, self.journal.allocator);
     tx.apply();
+    cleanupReplayedWarmFiles(self.registry, item);
+}
+
+fn cleanupReplayedWarmFiles(registry: *Registry, item: effect.Effect) void {
+    const dir = registry.data_dir orelse return;
+    switch (item) {
+        .zone_demote => |z| if (z.target_zone == .cold) {
+            for (z.entries) |entry| removeWarmId(dir, z.pool_id, entry.memory_id);
+        },
+        .zone_promote => |z| for (z.warm_ids) |mid| removeWarmId(dir, z.pool_id, mid),
+        .zone_cold => |c| removeWarmId(dir, c.pool_id, c.memory_id),
+        else => {},
+    }
+}
+
+fn removeWarmId(dir: @import("../storage/io.zig").Dir, pool_id: []const u8, mem_id: []const u8) void {
+    const id = @import("../record.zig").positive(mem_id) catch return;
+    @import("../store/zone_disk.zig").removeWarmFile(dir, pool_id, id);
 }

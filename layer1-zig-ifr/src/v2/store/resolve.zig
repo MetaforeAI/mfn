@@ -35,6 +35,7 @@ pub fn withExperience(a: std.mem.Allocator, input: p.Put, descriptor: p.Descript
             .tags = input.tags,
             .metadata = input.metadata,
             .retention = .{ .pinned = input.retention.pinned, .expires_at_us = input.retention.expires_at_us },
+            .context_embedding = input.context_embedding,
         },
         .created_at_us = created_at_us,
         .occurred_at_us = resolved_occurred,
