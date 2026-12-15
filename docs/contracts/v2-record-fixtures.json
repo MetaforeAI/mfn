@@ -1,0 +1,985 @@
+{
+  "version": 1,
+  "records": [
+    {
+      "format_version": 1,
+      "content_revision": "9007199254740993",
+      "provenance": {
+        "layer": 2,
+        "receipt": {
+          "store_generation": "00000000-0000-4000-8000-000000000001",
+          "writer_epoch": "00000000-0000-4000-8000-000000000002",
+          "sequence": 9007199254740993,
+          "operation_id": "01a16380-0000-7000-8000-000000000001"
+        }
+      },
+      "memory": {
+        "memory_id": "18446744073709551615",
+        "content": "literal \\\" 🧠\n",
+        "embedding": {
+          "space_id": "caller",
+          "values": [
+            0.10000000149011612,
+            -0.0,
+            1.401298464324817e-45
+          ]
+        },
+        "tags": [
+          "é",
+          "quoted\""
+        ],
+        "metadata": {
+          "owner": "fixture"
+        },
+        "retention": {
+          "pinned": false,
+          "expires_at_us": 18446744073709551615
+        }
+      },
+      "created_at_us": 9007199254740993,
+      "last_accessed_at_us": 9007199254740994,
+      "access_count": 18446744073709551615,
+      "attention": {
+        "activation": 0.6,
+        "updated_at_us": 9007199254740994,
+        "half_life_us": 604800000000
+      },
+      "telemetry_receipt": {
+        "store_generation": "00000000-0000-4000-8000-000000000001",
+        "writer_epoch": "00000000-0000-4000-8000-000000000002",
+        "sequence": 9007199254740994,
+        "operation_id": "01a16380-0000-7000-8000-000000000002"
+      },
+      "durability": {
+        "content": "committed",
+        "telemetry": "accepted"
+      },
+      "telemetry": "admitted"
+    }
+  ],
+  "invalid_records": [
+    {
+      "name": "unknown_version",
+      "record": {
+        "format_version": 2,
+        "content_revision": "9007199254740993",
+        "provenance": {
+          "layer": 2,
+          "receipt": {
+            "store_generation": "00000000-0000-4000-8000-000000000001",
+            "writer_epoch": "00000000-0000-4000-8000-000000000002",
+            "sequence": 9007199254740993,
+            "operation_id": "01a16380-0000-7000-8000-000000000001"
+          }
+        },
+        "memory": {
+          "memory_id": "18446744073709551615",
+          "content": "literal \\\" 🧠\n",
+          "embedding": {
+            "space_id": "caller",
+            "values": [
+              0.10000000149011612,
+              -0.0,
+              1.401298464324817e-45
+            ]
+          },
+          "tags": [
+            "é",
+            "quoted\""
+          ],
+          "metadata": {
+            "owner": "fixture"
+          },
+          "retention": {
+            "pinned": false,
+            "expires_at_us": 18446744073709551615
+          }
+        },
+        "created_at_us": 9007199254740993,
+        "last_accessed_at_us": 9007199254740994,
+        "access_count": 18446744073709551615,
+        "attention": {
+          "activation": 0.6,
+          "updated_at_us": 9007199254740994,
+          "half_life_us": 604800000000
+        },
+        "telemetry_receipt": {
+          "store_generation": "00000000-0000-4000-8000-000000000001",
+          "writer_epoch": "00000000-0000-4000-8000-000000000002",
+          "sequence": 9007199254740994,
+          "operation_id": "01a16380-0000-7000-8000-000000000002"
+        },
+        "durability": {
+          "content": "committed",
+          "telemetry": "accepted"
+        },
+        "telemetry": "admitted"
+      }
+    },
+    {
+      "name": "revision_mismatch",
+      "record": {
+        "format_version": 1,
+        "content_revision": "1",
+        "provenance": {
+          "layer": 2,
+          "receipt": {
+            "store_generation": "00000000-0000-4000-8000-000000000001",
+            "writer_epoch": "00000000-0000-4000-8000-000000000002",
+            "sequence": 9007199254740993,
+            "operation_id": "01a16380-0000-7000-8000-000000000001"
+          }
+        },
+        "memory": {
+          "memory_id": "18446744073709551615",
+          "content": "literal \\\" 🧠\n",
+          "embedding": {
+            "space_id": "caller",
+            "values": [
+              0.10000000149011612,
+              -0.0,
+              1.401298464324817e-45
+            ]
+          },
+          "tags": [
+            "é",
+            "quoted\""
+          ],
+          "metadata": {
+            "owner": "fixture"
+          },
+          "retention": {
+            "pinned": false,
+            "expires_at_us": 18446744073709551615
+          }
+        },
+        "created_at_us": 9007199254740993,
+        "last_accessed_at_us": 9007199254740994,
+        "access_count": 18446744073709551615,
+        "attention": {
+          "activation": 0.6,
+          "updated_at_us": 9007199254740994,
+          "half_life_us": 604800000000
+        },
+        "telemetry_receipt": {
+          "store_generation": "00000000-0000-4000-8000-000000000001",
+          "writer_epoch": "00000000-0000-4000-8000-000000000002",
+          "sequence": 9007199254740994,
+          "operation_id": "01a16380-0000-7000-8000-000000000002"
+        },
+        "durability": {
+          "content": "committed",
+          "telemetry": "accepted"
+        },
+        "telemetry": "admitted"
+      }
+    },
+    {
+      "name": "revision_precision",
+      "record": {
+        "format_version": 1,
+        "content_revision": "09007199254740993",
+        "provenance": {
+          "layer": 2,
+          "receipt": {
+            "store_generation": "00000000-0000-4000-8000-000000000001",
+            "writer_epoch": "00000000-0000-4000-8000-000000000002",
+            "sequence": 9007199254740993,
+            "operation_id": "01a16380-0000-7000-8000-000000000001"
+          }
+        },
+        "memory": {
+          "memory_id": "18446744073709551615",
+          "content": "literal \\\" 🧠\n",
+          "embedding": {
+            "space_id": "caller",
+            "values": [
+              0.10000000149011612,
+              -0.0,
+              1.401298464324817e-45
+            ]
+          },
+          "tags": [
+            "é",
+            "quoted\""
+          ],
+          "metadata": {
+            "owner": "fixture"
+          },
+          "retention": {
+            "pinned": false,
+            "expires_at_us": 18446744073709551615
+          }
+        },
+        "created_at_us": 9007199254740993,
+        "last_accessed_at_us": 9007199254740994,
+        "access_count": 18446744073709551615,
+        "attention": {
+          "activation": 0.6,
+          "updated_at_us": 9007199254740994,
+          "half_life_us": 604800000000
+        },
+        "telemetry_receipt": {
+          "store_generation": "00000000-0000-4000-8000-000000000001",
+          "writer_epoch": "00000000-0000-4000-8000-000000000002",
+          "sequence": 9007199254740994,
+          "operation_id": "01a16380-0000-7000-8000-000000000002"
+        },
+        "durability": {
+          "content": "committed",
+          "telemetry": "accepted"
+        },
+        "telemetry": "admitted"
+      }
+    },
+    {
+      "name": "zero_half_life",
+      "record": {
+        "format_version": 1,
+        "content_revision": "9007199254740993",
+        "provenance": {
+          "layer": 2,
+          "receipt": {
+            "store_generation": "00000000-0000-4000-8000-000000000001",
+            "writer_epoch": "00000000-0000-4000-8000-000000000002",
+            "sequence": 9007199254740993,
+            "operation_id": "01a16380-0000-7000-8000-000000000001"
+          }
+        },
+        "memory": {
+          "memory_id": "18446744073709551615",
+          "content": "literal \\\" 🧠\n",
+          "embedding": {
+            "space_id": "caller",
+            "values": [
+              0.10000000149011612,
+              -0.0,
+              1.401298464324817e-45
+            ]
+          },
+          "tags": [
+            "é",
+            "quoted\""
+          ],
+          "metadata": {
+            "owner": "fixture"
+          },
+          "retention": {
+            "pinned": false,
+            "expires_at_us": 18446744073709551615
+          }
+        },
+        "created_at_us": 9007199254740993,
+        "last_accessed_at_us": 9007199254740994,
+        "access_count": 18446744073709551615,
+        "attention": {
+          "activation": 0.6,
+          "updated_at_us": 9007199254740994,
+          "half_life_us": 0
+        },
+        "telemetry_receipt": {
+          "store_generation": "00000000-0000-4000-8000-000000000001",
+          "writer_epoch": "00000000-0000-4000-8000-000000000002",
+          "sequence": 9007199254740994,
+          "operation_id": "01a16380-0000-7000-8000-000000000002"
+        },
+        "durability": {
+          "content": "committed",
+          "telemetry": "accepted"
+        },
+        "telemetry": "admitted"
+      }
+    },
+    {
+      "name": "reused_put_identity",
+      "record": {
+        "format_version": 1,
+        "content_revision": "9007199254740993",
+        "provenance": {
+          "layer": 2,
+          "receipt": {
+            "store_generation": "00000000-0000-4000-8000-000000000001",
+            "writer_epoch": "00000000-0000-4000-8000-000000000002",
+            "sequence": 9007199254740993,
+            "operation_id": "01a16380-0000-7000-8000-000000000001"
+          }
+        },
+        "memory": {
+          "memory_id": "18446744073709551615",
+          "content": "literal \\\" 🧠\n",
+          "embedding": {
+            "space_id": "caller",
+            "values": [
+              0.10000000149011612,
+              -0.0,
+              1.401298464324817e-45
+            ]
+          },
+          "tags": [
+            "é",
+            "quoted\""
+          ],
+          "metadata": {
+            "owner": "fixture"
+          },
+          "retention": {
+            "pinned": false,
+            "expires_at_us": 18446744073709551615
+          }
+        },
+        "created_at_us": 9007199254740993,
+        "last_accessed_at_us": 9007199254740994,
+        "access_count": 18446744073709551615,
+        "attention": {
+          "activation": 0.6,
+          "updated_at_us": 9007199254740994,
+          "half_life_us": 604800000000
+        },
+        "telemetry_receipt": {
+          "store_generation": "00000000-0000-4000-8000-000000000001",
+          "writer_epoch": "00000000-0000-4000-8000-000000000002",
+          "sequence": 9007199254740994,
+          "operation_id": "01a16380-0000-7000-8000-000000000001"
+        },
+        "durability": {
+          "content": "committed",
+          "telemetry": "accepted"
+        },
+        "telemetry": "admitted"
+      }
+    },
+    {
+      "name": "nil_origin",
+      "record": {
+        "format_version": 1,
+        "content_revision": "9007199254740993",
+        "provenance": {
+          "layer": 2,
+          "receipt": {
+            "store_generation": "00000000-0000-0000-0000-000000000000",
+            "writer_epoch": "00000000-0000-4000-8000-000000000002",
+            "sequence": 9007199254740993,
+            "operation_id": "01a16380-0000-7000-8000-000000000001"
+          }
+        },
+        "memory": {
+          "memory_id": "18446744073709551615",
+          "content": "literal \\\" 🧠\n",
+          "embedding": {
+            "space_id": "caller",
+            "values": [
+              0.10000000149011612,
+              -0.0,
+              1.401298464324817e-45
+            ]
+          },
+          "tags": [
+            "é",
+            "quoted\""
+          ],
+          "metadata": {
+            "owner": "fixture"
+          },
+          "retention": {
+            "pinned": false,
+            "expires_at_us": 18446744073709551615
+          }
+        },
+        "created_at_us": 9007199254740993,
+        "last_accessed_at_us": 9007199254740994,
+        "access_count": 18446744073709551615,
+        "attention": {
+          "activation": 0.6,
+          "updated_at_us": 9007199254740994,
+          "half_life_us": 604800000000
+        },
+        "telemetry_receipt": {
+          "store_generation": "00000000-0000-4000-8000-000000000001",
+          "writer_epoch": "00000000-0000-4000-8000-000000000002",
+          "sequence": 9007199254740994,
+          "operation_id": "01a16380-0000-7000-8000-000000000002"
+        },
+        "durability": {
+          "content": "committed",
+          "telemetry": "accepted"
+        },
+        "telemetry": "admitted"
+      }
+    },
+    {
+      "name": "missing_format_version",
+      "record": {
+        "content_revision": "9007199254740993",
+        "provenance": {
+          "layer": 2,
+          "receipt": {
+            "store_generation": "00000000-0000-4000-8000-000000000001",
+            "writer_epoch": "00000000-0000-4000-8000-000000000002",
+            "sequence": 9007199254740993,
+            "operation_id": "01a16380-0000-7000-8000-000000000001"
+          }
+        },
+        "memory": {
+          "memory_id": "18446744073709551615",
+          "content": "literal \\\" 🧠\n",
+          "embedding": {
+            "space_id": "caller",
+            "values": [
+              0.10000000149011612,
+              -0.0,
+              1.401298464324817e-45
+            ]
+          },
+          "tags": [
+            "é",
+            "quoted\""
+          ],
+          "metadata": {
+            "owner": "fixture"
+          },
+          "retention": {
+            "pinned": false,
+            "expires_at_us": 18446744073709551615
+          }
+        },
+        "created_at_us": 9007199254740993,
+        "last_accessed_at_us": 9007199254740994,
+        "access_count": 18446744073709551615,
+        "attention": {
+          "activation": 0.6,
+          "updated_at_us": 9007199254740994,
+          "half_life_us": 604800000000
+        },
+        "telemetry_receipt": {
+          "store_generation": "00000000-0000-4000-8000-000000000001",
+          "writer_epoch": "00000000-0000-4000-8000-000000000002",
+          "sequence": 9007199254740994,
+          "operation_id": "01a16380-0000-7000-8000-000000000002"
+        },
+        "durability": {
+          "content": "committed",
+          "telemetry": "accepted"
+        },
+        "telemetry": "admitted"
+      }
+    },
+    {
+      "name": "missing_content_revision",
+      "record": {
+        "format_version": 1,
+        "provenance": {
+          "layer": 2,
+          "receipt": {
+            "store_generation": "00000000-0000-4000-8000-000000000001",
+            "writer_epoch": "00000000-0000-4000-8000-000000000002",
+            "sequence": 9007199254740993,
+            "operation_id": "01a16380-0000-7000-8000-000000000001"
+          }
+        },
+        "memory": {
+          "memory_id": "18446744073709551615",
+          "content": "literal \\\" 🧠\n",
+          "embedding": {
+            "space_id": "caller",
+            "values": [
+              0.10000000149011612,
+              -0.0,
+              1.401298464324817e-45
+            ]
+          },
+          "tags": [
+            "é",
+            "quoted\""
+          ],
+          "metadata": {
+            "owner": "fixture"
+          },
+          "retention": {
+            "pinned": false,
+            "expires_at_us": 18446744073709551615
+          }
+        },
+        "created_at_us": 9007199254740993,
+        "last_accessed_at_us": 9007199254740994,
+        "access_count": 18446744073709551615,
+        "attention": {
+          "activation": 0.6,
+          "updated_at_us": 9007199254740994,
+          "half_life_us": 604800000000
+        },
+        "telemetry_receipt": {
+          "store_generation": "00000000-0000-4000-8000-000000000001",
+          "writer_epoch": "00000000-0000-4000-8000-000000000002",
+          "sequence": 9007199254740994,
+          "operation_id": "01a16380-0000-7000-8000-000000000002"
+        },
+        "durability": {
+          "content": "committed",
+          "telemetry": "accepted"
+        },
+        "telemetry": "admitted"
+      }
+    },
+    {
+      "name": "missing_provenance",
+      "record": {
+        "format_version": 1,
+        "content_revision": "9007199254740993",
+        "memory": {
+          "memory_id": "18446744073709551615",
+          "content": "literal \\\" 🧠\n",
+          "embedding": {
+            "space_id": "caller",
+            "values": [
+              0.10000000149011612,
+              -0.0,
+              1.401298464324817e-45
+            ]
+          },
+          "tags": [
+            "é",
+            "quoted\""
+          ],
+          "metadata": {
+            "owner": "fixture"
+          },
+          "retention": {
+            "pinned": false,
+            "expires_at_us": 18446744073709551615
+          }
+        },
+        "created_at_us": 9007199254740993,
+        "last_accessed_at_us": 9007199254740994,
+        "access_count": 18446744073709551615,
+        "attention": {
+          "activation": 0.6,
+          "updated_at_us": 9007199254740994,
+          "half_life_us": 604800000000
+        },
+        "telemetry_receipt": {
+          "store_generation": "00000000-0000-4000-8000-000000000001",
+          "writer_epoch": "00000000-0000-4000-8000-000000000002",
+          "sequence": 9007199254740994,
+          "operation_id": "01a16380-0000-7000-8000-000000000002"
+        },
+        "durability": {
+          "content": "committed",
+          "telemetry": "accepted"
+        },
+        "telemetry": "admitted"
+      }
+    },
+    {
+      "name": "missing_telemetry_receipt",
+      "record": {
+        "format_version": 1,
+        "content_revision": "9007199254740993",
+        "provenance": {
+          "layer": 2,
+          "receipt": {
+            "store_generation": "00000000-0000-4000-8000-000000000001",
+            "writer_epoch": "00000000-0000-4000-8000-000000000002",
+            "sequence": 9007199254740993,
+            "operation_id": "01a16380-0000-7000-8000-000000000001"
+          }
+        },
+        "memory": {
+          "memory_id": "18446744073709551615",
+          "content": "literal \\\" 🧠\n",
+          "embedding": {
+            "space_id": "caller",
+            "values": [
+              0.10000000149011612,
+              -0.0,
+              1.401298464324817e-45
+            ]
+          },
+          "tags": [
+            "é",
+            "quoted\""
+          ],
+          "metadata": {
+            "owner": "fixture"
+          },
+          "retention": {
+            "pinned": false,
+            "expires_at_us": 18446744073709551615
+          }
+        },
+        "created_at_us": 9007199254740993,
+        "last_accessed_at_us": 9007199254740994,
+        "access_count": 18446744073709551615,
+        "attention": {
+          "activation": 0.6,
+          "updated_at_us": 9007199254740994,
+          "half_life_us": 604800000000
+        },
+        "durability": {
+          "content": "committed",
+          "telemetry": "accepted"
+        },
+        "telemetry": "admitted"
+      }
+    },
+    {
+      "name": "missing_durability",
+      "record": {
+        "format_version": 1,
+        "content_revision": "9007199254740993",
+        "provenance": {
+          "layer": 2,
+          "receipt": {
+            "store_generation": "00000000-0000-4000-8000-000000000001",
+            "writer_epoch": "00000000-0000-4000-8000-000000000002",
+            "sequence": 9007199254740993,
+            "operation_id": "01a16380-0000-7000-8000-000000000001"
+          }
+        },
+        "memory": {
+          "memory_id": "18446744073709551615",
+          "content": "literal \\\" 🧠\n",
+          "embedding": {
+            "space_id": "caller",
+            "values": [
+              0.10000000149011612,
+              -0.0,
+              1.401298464324817e-45
+            ]
+          },
+          "tags": [
+            "é",
+            "quoted\""
+          ],
+          "metadata": {
+            "owner": "fixture"
+          },
+          "retention": {
+            "pinned": false,
+            "expires_at_us": 18446744073709551615
+          }
+        },
+        "created_at_us": 9007199254740993,
+        "last_accessed_at_us": 9007199254740994,
+        "access_count": 18446744073709551615,
+        "attention": {
+          "activation": 0.6,
+          "updated_at_us": 9007199254740994,
+          "half_life_us": 604800000000
+        },
+        "telemetry_receipt": {
+          "store_generation": "00000000-0000-4000-8000-000000000001",
+          "writer_epoch": "00000000-0000-4000-8000-000000000002",
+          "sequence": 9007199254740994,
+          "operation_id": "01a16380-0000-7000-8000-000000000002"
+        },
+        "telemetry": "admitted"
+      }
+    },
+    {
+      "name": "missing_telemetry",
+      "record": {
+        "format_version": 1,
+        "content_revision": "9007199254740993",
+        "provenance": {
+          "layer": 2,
+          "receipt": {
+            "store_generation": "00000000-0000-4000-8000-000000000001",
+            "writer_epoch": "00000000-0000-4000-8000-000000000002",
+            "sequence": 9007199254740993,
+            "operation_id": "01a16380-0000-7000-8000-000000000001"
+          }
+        },
+        "memory": {
+          "memory_id": "18446744073709551615",
+          "content": "literal \\\" 🧠\n",
+          "embedding": {
+            "space_id": "caller",
+            "values": [
+              0.10000000149011612,
+              -0.0,
+              1.401298464324817e-45
+            ]
+          },
+          "tags": [
+            "é",
+            "quoted\""
+          ],
+          "metadata": {
+            "owner": "fixture"
+          },
+          "retention": {
+            "pinned": false,
+            "expires_at_us": 18446744073709551615
+          }
+        },
+        "created_at_us": 9007199254740993,
+        "last_accessed_at_us": 9007199254740994,
+        "access_count": 18446744073709551615,
+        "attention": {
+          "activation": 0.6,
+          "updated_at_us": 9007199254740994,
+          "half_life_us": 604800000000
+        },
+        "telemetry_receipt": {
+          "store_generation": "00000000-0000-4000-8000-000000000001",
+          "writer_epoch": "00000000-0000-4000-8000-000000000002",
+          "sequence": 9007199254740994,
+          "operation_id": "01a16380-0000-7000-8000-000000000002"
+        },
+        "durability": {
+          "content": "committed",
+          "telemetry": "accepted"
+        }
+      }
+    },
+    {
+      "name": "missing_memory.tags",
+      "record": {
+        "format_version": 1,
+        "content_revision": "9007199254740993",
+        "provenance": {
+          "layer": 2,
+          "receipt": {
+            "store_generation": "00000000-0000-4000-8000-000000000001",
+            "writer_epoch": "00000000-0000-4000-8000-000000000002",
+            "sequence": 9007199254740993,
+            "operation_id": "01a16380-0000-7000-8000-000000000001"
+          }
+        },
+        "memory": {
+          "memory_id": "18446744073709551615",
+          "content": "literal \\\" 🧠\n",
+          "embedding": {
+            "space_id": "caller",
+            "values": [
+              0.10000000149011612,
+              -0.0,
+              1.401298464324817e-45
+            ]
+          },
+          "metadata": {
+            "owner": "fixture"
+          },
+          "retention": {
+            "pinned": false,
+            "expires_at_us": 18446744073709551615
+          }
+        },
+        "created_at_us": 9007199254740993,
+        "last_accessed_at_us": 9007199254740994,
+        "access_count": 18446744073709551615,
+        "attention": {
+          "activation": 0.6,
+          "updated_at_us": 9007199254740994,
+          "half_life_us": 604800000000
+        },
+        "telemetry_receipt": {
+          "store_generation": "00000000-0000-4000-8000-000000000001",
+          "writer_epoch": "00000000-0000-4000-8000-000000000002",
+          "sequence": 9007199254740994,
+          "operation_id": "01a16380-0000-7000-8000-000000000002"
+        },
+        "durability": {
+          "content": "committed",
+          "telemetry": "accepted"
+        },
+        "telemetry": "admitted"
+      }
+    },
+    {
+      "name": "missing_memory.metadata",
+      "record": {
+        "format_version": 1,
+        "content_revision": "9007199254740993",
+        "provenance": {
+          "layer": 2,
+          "receipt": {
+            "store_generation": "00000000-0000-4000-8000-000000000001",
+            "writer_epoch": "00000000-0000-4000-8000-000000000002",
+            "sequence": 9007199254740993,
+            "operation_id": "01a16380-0000-7000-8000-000000000001"
+          }
+        },
+        "memory": {
+          "memory_id": "18446744073709551615",
+          "content": "literal \\\" 🧠\n",
+          "embedding": {
+            "space_id": "caller",
+            "values": [
+              0.10000000149011612,
+              -0.0,
+              1.401298464324817e-45
+            ]
+          },
+          "tags": [
+            "é",
+            "quoted\""
+          ],
+          "retention": {
+            "pinned": false,
+            "expires_at_us": 18446744073709551615
+          }
+        },
+        "created_at_us": 9007199254740993,
+        "last_accessed_at_us": 9007199254740994,
+        "access_count": 18446744073709551615,
+        "attention": {
+          "activation": 0.6,
+          "updated_at_us": 9007199254740994,
+          "half_life_us": 604800000000
+        },
+        "telemetry_receipt": {
+          "store_generation": "00000000-0000-4000-8000-000000000001",
+          "writer_epoch": "00000000-0000-4000-8000-000000000002",
+          "sequence": 9007199254740994,
+          "operation_id": "01a16380-0000-7000-8000-000000000002"
+        },
+        "durability": {
+          "content": "committed",
+          "telemetry": "accepted"
+        },
+        "telemetry": "admitted"
+      }
+    },
+    {
+      "name": "missing_memory.retention.pinned",
+      "record": {
+        "format_version": 1,
+        "content_revision": "9007199254740993",
+        "provenance": {
+          "layer": 2,
+          "receipt": {
+            "store_generation": "00000000-0000-4000-8000-000000000001",
+            "writer_epoch": "00000000-0000-4000-8000-000000000002",
+            "sequence": 9007199254740993,
+            "operation_id": "01a16380-0000-7000-8000-000000000001"
+          }
+        },
+        "memory": {
+          "memory_id": "18446744073709551615",
+          "content": "literal \\\" 🧠\n",
+          "embedding": {
+            "space_id": "caller",
+            "values": [
+              0.10000000149011612,
+              -0.0,
+              1.401298464324817e-45
+            ]
+          },
+          "tags": [
+            "é",
+            "quoted\""
+          ],
+          "metadata": {
+            "owner": "fixture"
+          },
+          "retention": {
+            "expires_at_us": 18446744073709551615
+          }
+        },
+        "created_at_us": 9007199254740993,
+        "last_accessed_at_us": 9007199254740994,
+        "access_count": 18446744073709551615,
+        "attention": {
+          "activation": 0.6,
+          "updated_at_us": 9007199254740994,
+          "half_life_us": 604800000000
+        },
+        "telemetry_receipt": {
+          "store_generation": "00000000-0000-4000-8000-000000000001",
+          "writer_epoch": "00000000-0000-4000-8000-000000000002",
+          "sequence": 9007199254740994,
+          "operation_id": "01a16380-0000-7000-8000-000000000002"
+        },
+        "durability": {
+          "content": "committed",
+          "telemetry": "accepted"
+        },
+        "telemetry": "admitted"
+      }
+    },
+    {
+      "name": "missing_memory.retention.expires_at_us",
+      "record": {
+        "format_version": 1,
+        "content_revision": "9007199254740993",
+        "provenance": {
+          "layer": 2,
+          "receipt": {
+            "store_generation": "00000000-0000-4000-8000-000000000001",
+            "writer_epoch": "00000000-0000-4000-8000-000000000002",
+            "sequence": 9007199254740993,
+            "operation_id": "01a16380-0000-7000-8000-000000000001"
+          }
+        },
+        "memory": {
+          "memory_id": "18446744073709551615",
+          "content": "literal \\\" 🧠\n",
+          "embedding": {
+            "space_id": "caller",
+            "values": [
+              0.10000000149011612,
+              -0.0,
+              1.401298464324817e-45
+            ]
+          },
+          "tags": [
+            "é",
+            "quoted\""
+          ],
+          "metadata": {
+            "owner": "fixture"
+          },
+          "retention": {
+            "pinned": false
+          }
+        },
+        "created_at_us": 9007199254740993,
+        "last_accessed_at_us": 9007199254740994,
+        "access_count": 18446744073709551615,
+        "attention": {
+          "activation": 0.6,
+          "updated_at_us": 9007199254740994,
+          "half_life_us": 604800000000
+        },
+        "telemetry_receipt": {
+          "store_generation": "00000000-0000-4000-8000-000000000001",
+          "writer_epoch": "00000000-0000-4000-8000-000000000002",
+          "sequence": 9007199254740994,
+          "operation_id": "01a16380-0000-7000-8000-000000000002"
+        },
+        "durability": {
+          "content": "committed",
+          "telemetry": "accepted"
+        },
+        "telemetry": "admitted"
+      }
+    }
+  ],
+  "expiry_candidates": [
+    {
+      "pool_id": "a",
+      "memory_id": "18446744073709551615",
+      "content_revision": "9007199254740993",
+      "provenance": {
+        "layer": 2,
+        "receipt": {
+          "store_generation": "00000000-0000-4000-8000-000000000001",
+          "writer_epoch": "00000000-0000-4000-8000-000000000002",
+          "sequence": 9007199254740993,
+          "operation_id": "01a16380-0000-7000-8000-000000000001"
+        }
+      },
+      "expires_at_us": 18446744073709551615
+    }
+  ],
+  "operator_resolutions": [
+    {
+      "resolution_id": "01a16380-0000-7000-8000-000000000002",
+      "operation_id": "01a16380-0000-7000-8000-000000000001",
+      "expected_workflow_revision": "9007199254740993",
+      "action": "stop_retrying",
+      "reason": "operator examined original receipt"
+    }
+  ]
+}

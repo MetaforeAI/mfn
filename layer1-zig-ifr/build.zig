@@ -2,89 +2,58 @@ const std = @import("std");
 
 pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
+    if (target.result.os.tag != .linux) @panic("Canonical native IFR currently requires Linux and system LMDB; other targets are unqualified");
     const optimize = b.standardOptimizeOption(.{});
+    for ([_][2][]const u8{
+        .{ "ifr_nearest_benchmark", "src/nearest_benchmark.zig" },
+        .{ "ifr_socket_server", "src/socket_main.zig" },
+        .{ "ifr_socket_client_test", "src/socket_client_test.zig" },
+    }) |entry| {
+        const executable = addExecutable(b, entry[0], entry[1], target, optimize);
+        addRunStep(b, executable);
+    }
+    addUnitTests(b, target, optimize);
+}
 
-    // Test executable
-    const test_exe = b.addExecutable(.{
-        .name = "ifr_test",
+fn addExecutable(b: *std.Build, name: []const u8, source: []const u8, target: std.Build.ResolvedTarget, optimize: std.builtin.OptimizeMode) *std.Build.Step.Compile {
+    const executable = b.addExecutable(.{
+        .name = name,
+        .root_module = b.createModule(.{
+            .root_source_file = b.path(source),
+            .link_libc = true,
+            .target = target,
+            .optimize = optimize,
+        }),
+    });
+    storageDependencies(executable.root_module);
+    if (!std.mem.eql(u8, name, "ifr_nearest_benchmark")) b.installArtifact(executable);
+    return executable;
+}
+
+fn addRunStep(b: *std.Build, executable: *std.Build.Step.Compile) void {
+    const step_name = if (std.mem.eql(u8, executable.name, "ifr_nearest_benchmark")) "nearest-benchmark" else if (std.mem.eql(u8, executable.name, "ifr_socket_server")) "server" else if (std.mem.eql(u8, executable.name, "ifr_socket_client_test")) "client-test" else return;
+    const run = b.addRunArtifact(executable);
+    b.step(step_name, "Run IFR component executable (not whole-engine qualification)").dependOn(&run.step);
+}
+
+fn addUnitTests(b: *std.Build, target: std.Build.ResolvedTarget, optimize: std.builtin.OptimizeMode) void {
+    const tests = b.addTest(.{
         .root_module = b.createModule(.{
             .root_source_file = b.path("src/test.zig"),
             .target = target,
             .optimize = optimize,
+            .link_libc = true,
         }),
     });
+    storageDependencies(tests.root_module);
+    const run = b.addRunArtifact(tests);
+    if (b.option([]const u8, "test-scratch", "External working directory for test temporary files")) |scratch| {
+        run.setCwd(.{ .cwd_relative = scratch });
+    }
+    b.step("test", "Execute IFR unit tests").dependOn(&run.step);
+}
 
-    // Benchmark executable
-    const benchmark_exe = b.addExecutable(.{
-        .name = "ifr_benchmark",
-        .root_module = b.createModule(.{
-            .root_source_file = b.path("src/benchmark.zig"),
-            .target = target,
-            .optimize = optimize,
-        }),
-    });
-
-    // Socket server executable
-    const socket_server_exe = b.addExecutable(.{
-        .name = "ifr_socket_server",
-        .root_module = b.createModule(.{
-            .root_source_file = b.path("src/socket_main.zig"),
-            .target = target,
-            .optimize = optimize,
-        }),
-    });
-    socket_server_exe.linkLibC(); // For signal handling
-
-    // Socket client test executable
-    const socket_client_test_exe = b.addExecutable(.{
-        .name = "ifr_socket_client_test",
-        .root_module = b.createModule(.{
-            .root_source_file = b.path("src/socket_client_test.zig"),
-            .target = target,
-            .optimize = optimize,
-        }),
-    });
-
-    // Memory stress test executable
-    const memory_stress_test_exe = b.addExecutable(.{
-        .name = "ifr_memory_stress_test",
-        .root_module = b.createModule(.{
-            .root_source_file = b.path("src/memory_stress_test.zig"),
-            .target = target,
-            .optimize = optimize,
-        }),
-    });
-
-    // Install executables
-    b.installArtifact(test_exe);
-    b.installArtifact(benchmark_exe);
-    b.installArtifact(socket_server_exe);
-    b.installArtifact(socket_client_test_exe);
-    b.installArtifact(memory_stress_test_exe);
-
-    // Install C header file
-    const header_install = b.addInstallFile(b.path("include/mfn_layer1_ifr.h"), "include/mfn_layer1_ifr.h");
-    b.getInstallStep().dependOn(&header_install.step);
-
-    // Run steps
-    const run_test = b.addRunArtifact(test_exe);
-    const run_benchmark = b.addRunArtifact(benchmark_exe);
-    const run_socket_server = b.addRunArtifact(socket_server_exe);
-    const run_socket_client_test = b.addRunArtifact(socket_client_test_exe);
-    const run_memory_stress_test = b.addRunArtifact(memory_stress_test_exe);
-
-    const test_step = b.step("test", "Run Layer 1 tests");
-    test_step.dependOn(&run_test.step);
-
-    const benchmark_step = b.step("benchmark", "Run Layer 1 benchmarks");
-    benchmark_step.dependOn(&run_benchmark.step);
-
-    const server_step = b.step("server", "Run Layer 1 socket server");
-    server_step.dependOn(&run_socket_server.step);
-
-    const client_test_step = b.step("client-test", "Run Layer 1 socket client tests");
-    client_test_step.dependOn(&run_socket_client_test.step);
-
-    const memory_stress_step = b.step("memory-stress", "Run memory stress tests");
-    memory_stress_step.dependOn(&run_memory_stress_test.step);
+fn storageDependencies(module: *std.Build.Module) void {
+    module.addSystemIncludePath(.{ .cwd_relative = "/usr/include" });
+    module.linkSystemLibrary("lmdb", .{});
 }

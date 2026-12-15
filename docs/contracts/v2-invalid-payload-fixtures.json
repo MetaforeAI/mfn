@@ -1,0 +1,70 @@
+[
+  {
+    "operation": "memory.put",
+    "payload": {
+      "memory_id": 1,
+      "content": "text"
+    }
+  },
+  {
+    "operation": "memory.put",
+    "payload": {
+      "memory_id": "0",
+      "content": "text"
+    }
+  },
+  {
+    "operation": "memory.put",
+    "payload": {
+      "memory_id": "1",
+      "content": ""
+    }
+  },
+  {
+    "operation": "memory.put",
+    "payload": {
+      "memory_id": "1",
+      "content": "text",
+      "retention": {
+        "pinned": true,
+        "expires_at_us": 5
+      }
+    }
+  },
+  {
+    "operation": "context.predict",
+    "payload": {
+      "session_id": "s",
+      "context_memory_ids": []
+    }
+  },
+  {
+    "operation": "context.observe",
+    "payload": {
+      "session_id": "",
+      "memory_id": "1",
+      "content": "text",
+      "occurred_at_us": 0
+    }
+  },
+  {
+    "operation": "pattern.compose",
+    "payload": {
+      "pattern_ids": [
+        "one"
+      ]
+    }
+  },
+  {
+    "operation": "pattern.get",
+    "payload": {
+      "pattern_id": "bad\nidentifier"
+    }
+  },
+  {
+    "operation": "association.get",
+    "payload": {
+      "association_id": ""
+    }
+  }
+]

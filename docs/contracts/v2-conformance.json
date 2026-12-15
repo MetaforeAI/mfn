@@ -1,0 +1,262 @@
+{
+  "version": 2,
+  "intent_encoding": "MFN-CI2",
+  "intents": [
+    {
+      "name": "utf8-key-order",
+      "value": {
+        "🧠": "\\\"\n",
+        "é": "é",
+        "a": [
+          true,
+          false,
+          null
+        ]
+      },
+      "bytes_hex": "4d464e2d43493200080000000306000000016107000000030201000600000002c3a90600000002c3a90600000004f09fa7a006000000035c220a",
+      "sha256": "ba2e9ab02d45259ee67ce7e2d1ba6779c997cf8eb8512da7f1f0fef821f89022"
+    },
+    {
+      "name": "exact-numbers",
+      "value": [
+        -9223372036854775808,
+        18446744073709551615,
+        9007199254740993
+      ],
+      "bytes_hex": "4d464e2d43493200070000000303800000000000000004ffffffffffffffff040020000000000001",
+      "sha256": "41cdc06fd72798456e93a9221962c2c8a4faa870f83e9f1e9ba58932a4cb8f85"
+    },
+    {
+      "name": "ieee-numbers",
+      "value": [
+        0.0,
+        -0.0,
+        0.10000000149011612,
+        1.401298464324817e-45,
+        1.0,
+        -1.0
+      ],
+      "bytes_hex": "4d464e2d434932000700000006050000000000000000058000000000000000053fb99999a00000000536a0000000000000053ff000000000000005bff0000000000000",
+      "sha256": "5e7bbba3a0b6b39d7e14f43dd55b07bde732fca9e7171928d17040b659327e5c"
+    },
+    {
+      "name": "normalized-memory",
+      "value": {
+        "operation": "memory.put",
+        "pool_id": "a",
+        "payload": {
+          "memory_id": "18446744073709551615",
+          "content": "literal \\\" 🧠",
+          "embedding": null,
+          "tags": [],
+          "metadata": {},
+          "retention": {
+            "pinned": false,
+            "expires_at_us": null
+          }
+        }
+      },
+      "bytes_hex": "4d464e2d43493200080000000306000000096f7065726174696f6e060000000a6d656d6f72792e70757406000000077061796c6f616408000000060600000007636f6e74656e74060000000f6c69746572616c205c2220f09fa7a00600000009656d62656464696e670006000000096d656d6f72795f69640600000014313834343637343430373337303935353136313506000000086d6574616461746108000000000600000009726574656e74696f6e0800000002060000000d657870697265735f61745f757300060000000670696e6e65640106000000047461677307000000000600000007706f6f6c5f6964060000000161",
+      "sha256": "6e6c4cdf39ce793076d93544fb407f453c1090b6417681e88e5b77d7b2321e2d"
+    },
+    {
+      "name": "ordered-targets",
+      "value": {
+        "operation": "memory.delete",
+        "pool_id": "a",
+        "payload": {
+          "memory_id": "9007199254740993"
+        },
+        "target_layers": [
+          3,
+          1,
+          2,
+          4
+        ]
+      },
+      "bytes_hex": "4d464e2d43493200080000000406000000096f7065726174696f6e060000000d6d656d6f72792e64656c65746506000000077061796c6f6164080000000106000000096d656d6f72795f69640600000010393030373139393235343734303939330600000007706f6f6c5f6964060000000161060000000d7461726765745f6c61796572730700000004040000000000000003040000000000000001040000000000000002040000000000000004",
+      "sha256": "1019d6834e3ffc320d4bfb3b67c3f70e0257ecaf424d2ed23f407e5e70fcbf14"
+    }
+  ],
+  "responses": [
+    {
+      "version": 2,
+      "request_id": "fixture",
+      "status": "ok",
+      "result": {
+        "text": "🧠\n\"\\",
+        "memory_id": "18446744073709551615"
+      }
+    },
+    {
+      "version": 2,
+      "request_id": "fixture",
+      "status": "accepted",
+      "result": {
+        "operation_id": "01a16380-0000-7000-8000-000000000001"
+      },
+      "receipts": [
+        {
+          "store_generation": "00000000-0000-4000-8000-000000000001",
+          "writer_epoch": "00000000-0000-4000-8000-000000000002",
+          "sequence": 9007199254740993,
+          "operation_id": "01a16380-0000-7000-8000-000000000001",
+          "state": "accepted"
+        }
+      ]
+    },
+    {
+      "version": 2,
+      "request_id": "fixture",
+      "status": "pending",
+      "result": {
+        "operation_id": "01a16380-0000-7000-8000-000000000001"
+      },
+      "receipts": [
+        {
+          "store_generation": "00000000-0000-4000-8000-000000000001",
+          "writer_epoch": "00000000-0000-4000-8000-000000000002",
+          "sequence": 9007199254740993,
+          "operation_id": "01a16380-0000-7000-8000-000000000001",
+          "state": "accepted"
+        }
+      ]
+    },
+    {
+      "version": 2,
+      "request_id": "fixture",
+      "status": "committed",
+      "result": {
+        "operation_id": "01a16380-0000-7000-8000-000000000001"
+      },
+      "receipts": [
+        {
+          "store_generation": "00000000-0000-4000-8000-000000000001",
+          "writer_epoch": "00000000-0000-4000-8000-000000000002",
+          "sequence": 9007199254740993,
+          "operation_id": "01a16380-0000-7000-8000-000000000001",
+          "state": "committed"
+        }
+      ]
+    },
+    {
+      "version": 2,
+      "request_id": "fixture",
+      "status": "partial",
+      "result": {
+        "workflow_state": "reconciling",
+        "outcomes": [
+          {
+            "layer": 1,
+            "state": "committed",
+            "receipt": {
+              "store_generation": "00000000-0000-4000-8000-000000000001",
+              "writer_epoch": "00000000-0000-4000-8000-000000000002",
+              "sequence": 9007199254740993,
+              "operation_id": "01a16380-0000-7000-8000-000000000001",
+              "state": "committed"
+            }
+          },
+          {
+            "layer": 2,
+            "state": "retrying",
+            "error": {
+              "code": "unavailable",
+              "message": "Unavailable",
+              "retryable": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": 2,
+      "request_id": "fixture",
+      "status": "error",
+      "error": {
+        "code": "invalid_request",
+        "message": "invalid_request",
+        "retryable": false
+      }
+    },
+    {
+      "version": 2,
+      "request_id": "fixture",
+      "status": "error",
+      "error": {
+        "code": "conflict",
+        "message": "conflict",
+        "retryable": false
+      }
+    },
+    {
+      "version": 2,
+      "request_id": "fixture",
+      "status": "error",
+      "error": {
+        "code": "capacity",
+        "message": "capacity",
+        "retryable": false
+      }
+    },
+    {
+      "version": 2,
+      "request_id": "fixture",
+      "status": "error",
+      "error": {
+        "code": "search_limit",
+        "message": "search_limit",
+        "retryable": false
+      }
+    },
+    {
+      "version": 2,
+      "request_id": "fixture",
+      "status": "error",
+      "error": {
+        "code": "overloaded",
+        "message": "overloaded",
+        "retryable": true
+      }
+    },
+    {
+      "version": 2,
+      "request_id": "fixture",
+      "status": "error",
+      "error": {
+        "code": "deadline",
+        "message": "deadline",
+        "retryable": true
+      }
+    },
+    {
+      "version": 2,
+      "request_id": "fixture",
+      "status": "error",
+      "error": {
+        "code": "unavailable",
+        "message": "unavailable",
+        "retryable": true
+      }
+    },
+    {
+      "version": 2,
+      "request_id": "fixture",
+      "status": "error",
+      "error": {
+        "code": "durability_unconfirmed",
+        "message": "durability_unconfirmed",
+        "retryable": false
+      },
+      "receipts": [
+        {
+          "store_generation": "00000000-0000-4000-8000-000000000001",
+          "writer_epoch": "00000000-0000-4000-8000-000000000002",
+          "sequence": 9007199254740993,
+          "operation_id": "01a16380-0000-7000-8000-000000000001",
+          "state": "accepted"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,198 @@
+{
+  "version": 2,
+  "requests": [
+    {
+      "version": 2,
+      "request_id": "ping",
+      "operation": "ping",
+      "payload": {}
+    },
+    {
+      "version": 2,
+      "request_id": "health_get",
+      "operation": "health.get",
+      "payload": {}
+    },
+    {
+      "version": 2,
+      "request_id": "stats_get",
+      "operation": "stats.get",
+      "payload": {}
+    },
+    {
+      "version": 2,
+      "request_id": "pool_put",
+      "operation": "pool.put",
+      "payload": {
+        "vector_space": {
+          "id": "caller-fixture",
+          "dimensions": 2,
+          "mode": "caller"
+        },
+        "capacity": 1000
+      },
+      "pool_id": "fixture",
+      "operation_id": "0199dab0-0000-7000-8000-000000000001",
+      "durability": "committed"
+    },
+    {
+      "version": 2,
+      "request_id": "pool_get",
+      "operation": "pool.get",
+      "payload": {},
+      "pool_id": "fixture"
+    },
+    {
+      "version": 2,
+      "request_id": "pool_list",
+      "operation": "pool.list",
+      "payload": {
+        "after": null,
+        "top_k": 10
+      }
+    },
+    {
+      "version": 2,
+      "request_id": "pool_delete",
+      "operation": "pool.delete",
+      "payload": {},
+      "pool_id": "fixture",
+      "operation_id": "0199dab0-0000-7000-8000-000000000001",
+      "durability": "committed"
+    },
+    {
+      "version": 2,
+      "request_id": "memory_put",
+      "operation": "memory.put",
+      "payload": {
+        "memory_id": "18446744073709551615",
+        "content": "memory 🧠 \\\"",
+        "embedding": {
+          "space_id": "caller-fixture",
+          "values": [
+            0.6,
+            0.8
+          ]
+        },
+        "tags": [
+          "internal"
+        ],
+        "metadata": {
+          "owner": "fixture"
+        },
+        "retention": {
+          "pinned": true,
+          "expires_at_us": null
+        }
+      },
+      "pool_id": "fixture",
+      "operation_id": "0199dab0-0000-7000-8000-000000000001",
+      "durability": "committed"
+    },
+    {
+      "version": 2,
+      "request_id": "memory_delete",
+      "operation": "memory.delete",
+      "payload": {
+        "memory_id": "1"
+      },
+      "pool_id": "fixture",
+      "operation_id": "0199dab0-0000-7000-8000-000000000001",
+      "durability": "committed"
+    },
+    {
+      "version": 2,
+      "request_id": "memory_peek",
+      "operation": "memory.peek",
+      "payload": {
+        "memory_id": "1"
+      },
+      "pool_id": "fixture"
+    },
+    {
+      "version": 2,
+      "request_id": "turn_recall",
+      "operation": "turn.recall",
+      "payload": {
+        "query": {
+          "text": "Where did Ava hide the brass key?"
+        },
+        "session": {
+          "kind": "chat",
+          "id": "chat-42"
+        }
+      },
+      "pool_id": "fixture"
+    },
+    {
+      "version": 2,
+      "request_id": "turn_ingest",
+      "operation": "turn.ingest",
+      "payload": {
+        "turn_id": "0c9a8b7d-6e5f-4a3b-8c2d-1e0f9a8b7c6d",
+        "session": {
+          "kind": "chat",
+          "id": "chat-42"
+        },
+        "occurred_at_us": 1792200000000000,
+        "memories": [
+          {
+            "memory_id": "2001",
+            "content": "fixture"
+          }
+        ]
+      },
+      "pool_id": "fixture",
+      "operation_id": "0199dab0-0000-7000-8000-000000000001",
+      "durability": "committed"
+    },
+    {
+      "version": 2,
+      "request_id": "operation_get",
+      "operation": "operation.get",
+      "payload": {
+        "operation_id": "0199dab0-0000-7000-8000-000000000001"
+      }
+    },
+    {
+      "version": 2,
+      "request_id": "admin_pause_writes",
+      "operation": "admin.pause_writes",
+      "payload": {}
+    },
+    {
+      "version": 2,
+      "request_id": "admin_resume_writes",
+      "operation": "admin.resume_writes",
+      "payload": {}
+    },
+    {
+      "version": 2,
+      "request_id": "admin_flush",
+      "operation": "admin.flush",
+      "payload": {}
+    },
+    {
+      "version": 2,
+      "request_id": "admin_snapshot",
+      "operation": "admin.snapshot",
+      "payload": {}
+    },
+    {
+      "version": 2,
+      "request_id": "admin_checkpoint_pin",
+      "operation": "admin.checkpoint.pin",
+      "payload": {
+        "lease_id": "10000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "version": 2,
+      "request_id": "admin_checkpoint_release",
+      "operation": "admin.checkpoint.release",
+      "payload": {
+        "lease_id": "10000000-0000-4000-8000-000000000001"
+      }
+    }
+  ]
+}

@@ -1,9 +1,9 @@
 [package]
 name = "mfn-binary-protocol"
-version = "0.1.0"
+version = "1.1.0"
 edition = "2021"
 authors = ["MFN Development Team"]
-description = "High-performance binary protocol for Memory Flow Network Phase 2"
+description = "MFN 2.0 bounded strict JSON native frames and correlation"
 license = "BUSL-1.1"
 repository = "https://github.com/mfn/telepathy"
 keywords = ["binary", "protocol", "serialization", "memory", "performance"]
@@ -14,38 +14,22 @@ categories = ["encoding", "network-programming", "data-structures"]
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 
-# Performance and compression
-lz4_flex = { version = "0.11", optional = true }
-
-# FFI support
-libc = "0.2"
-
 # Async support
-tokio = { version = "1.0", features = ["full"], optional = true }
-
-# Development and testing
-criterion = { version = "0.5", optional = true }
-proptest = { version = "1.0", optional = true }
+tokio = { version = "1.0", features = ["io-util"], optional = true }
 
 # MFN core types
 mfn-core = { path = "../mfn-core" }
 
 [dev-dependencies]
-criterion = { version = "0.5", features = ["html_reports"] }
-proptest = "1.0"
-tokio-test = "0.4"
+tokio = { version = "1.0", features = ["rt-multi-thread", "macros", "io-util"] }
+uuid = "1.22"
 
 [features]
-default = ["compression", "async"]
-compression = ["lz4_flex"]
+default = ["async"]
 async = ["tokio"]
-benchmarks = ["criterion"]
-property_testing = ["proptest"]
-ffi = []
 
 [lib]
 name = "mfn_binary_protocol"
-crate-type = ["cdylib", "rlib"]
 
 [package.metadata.docs.rs]
 all-features = true

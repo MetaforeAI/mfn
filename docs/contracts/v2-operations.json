@@ -1,0 +1,24 @@
+{
+  "version": 2,
+  "operations": {
+    "ping": {"layers": [1, 2, 3, 4, 5], "mutation": false, "pool": false, "public": true},
+    "health.get": {"layers": [1, 2, 3, 4, 5], "mutation": false, "pool": false, "public": true},
+    "stats.get": {"layers": [1, 2, 3, 4, 5], "mutation": false, "pool": false, "public": true},
+    "pool.put": {"layers": [1, 2, 3, 4, 5], "mutation": true, "pool": true, "public": true},
+    "pool.get": {"layers": [1, 2, 3, 4, 5], "mutation": false, "pool": true, "public": true},
+    "pool.list": {"layers": [1, 2, 3, 4, 5], "mutation": false, "pool": false, "public": true},
+    "pool.delete": {"layers": [1, 2, 3, 4, 5], "mutation": true, "pool": true, "public": true},
+    "memory.put": {"layers": [1], "mutation": true, "pool": true, "public": false},
+    "memory.delete": {"layers": [1, 3, 4], "mutation": true, "pool": true, "public": true},
+    "memory.peek": {"layers": [1], "mutation": false, "pool": true, "public": false},
+    "turn.recall": {"layers": [], "mutation": false, "pool": true, "public": true},
+    "turn.ingest": {"layers": [], "mutation": true, "pool": true, "public": true},
+    "operation.get": {"layers": [1, 2, 3, 4, 5], "mutation": false, "pool": false, "public": true},
+    "admin.pause_writes": {"layers": [1, 2, 3, 4, 5], "mutation": false, "pool": false, "public": true},
+    "admin.resume_writes": {"layers": [1, 2, 3, 4, 5], "mutation": false, "pool": false, "public": true},
+    "admin.flush": {"layers": [1, 2, 3, 4, 5], "mutation": false, "pool": false, "public": true},
+    "admin.snapshot": {"layers": [1, 2, 3, 4, 5], "mutation": false, "pool": false, "public": true},
+    "admin.checkpoint.pin": {"layers": [1, 2, 3, 4, 5], "mutation": false, "pool": false, "public": true},
+    "admin.checkpoint.release": {"layers": [1, 2, 3, 4, 5], "mutation": false, "pool": false, "public": true}
+  }
+}

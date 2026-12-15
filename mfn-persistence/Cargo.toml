@@ -1,0 +1,23 @@
+[package]
+name = "mfn-persistence"
+version = "1.1.0"
+edition = "2021"
+license = "BUSL-1.1"
+description = "Bounded per-layer v2 journal and group-commit primitives"
+
+[dependencies]
+mfn-core = { path = "../mfn-core" }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+uuid = { version = "1.22", features = ["v4", "serde"] }
+sha2 = "0.10"
+crc32fast = "1.5"
+libc = "0.2"
+thiserror = "1.0"
+tokio = { version = "1.35", features = ["sync", "time"] }
+lmdb = "0.8"
+lmdb-sys = "0.8"
+
+[dev-dependencies]
+tempfile = "3.27"
+tokio = { version = "1.35", features = ["macros", "rt-multi-thread"] }

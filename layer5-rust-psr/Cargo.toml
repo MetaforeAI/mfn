@@ -1,22 +1,27 @@
 [package]
 name = "layer5-rust-psr"
-version = "0.1.0"
+version = "1.1.0"
 edition = "2021"
 authors = ["MetaFore"]
 license = "BUSL-1.1"
-description = "Layer 5: Pattern Structure Registry - Pattern storage and similarity search for APEX"
+description = "Layer 5: pure structural shape registry (Format 5) over L3 together and L4 then subgraphs"
 
 [dependencies]
 # MFN Core
 mfn-core = { path = "../mfn-core" }
+mfn-persistence = { path = "../mfn-persistence" }
+mfn-binary-protocol = { path = "../mfn-binary-protocol" }
+uuid = { version = "1.0", features = ["v4", "serde"] }
+libc = "0.2"
 
 # Async runtime
 tokio = { version = "1.35", features = ["full"] }
-async-trait = "0.1"
 
 # Serialization
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
+# Eviction lists travel as base64 strings in journal effects; already in the lock.
+base64 = "0.22"
 
 # Error handling
 anyhow = "1.0"
@@ -24,16 +29,11 @@ thiserror = "1.0"
 
 # Logging
 tracing = "0.1"
-tracing-subscriber = "0.3"
 
 # Collections
 parking_lot = "0.12"
 
-# Persistence (from Sprint 4)
-lmdb = "0.8"
-
 [dev-dependencies]
-tokio-test = "0.4"
 tempfile = "3.8"
 
 [[bin]]

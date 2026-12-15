@@ -1,0 +1,536 @@
+{
+  "requests": [
+    {
+      "request": {
+        "version": 2,
+        "request_id": "ping",
+        "operation": "ping",
+        "payload": {}
+      },
+      "supported": true,
+      "intent": {
+        "operation": "ping",
+        "pool_id": null,
+        "payload": {}
+      },
+      "sha256": "f6051b9263c801aefa2a9076da445e786324d95e65e32fd1d8bbb93048ee85be"
+    },
+    {
+      "request": {
+        "version": 2,
+        "request_id": "health_get",
+        "operation": "health.get",
+        "payload": {}
+      },
+      "supported": true,
+      "intent": {
+        "operation": "health.get",
+        "pool_id": null,
+        "payload": {}
+      },
+      "sha256": "a52f6cf670bcb29b32dc6b9e2d4282a66cd0e5fa1075b48c405f9d40bb1bd01b"
+    },
+    {
+      "request": {
+        "version": 2,
+        "request_id": "stats_get",
+        "operation": "stats.get",
+        "payload": {}
+      },
+      "supported": true,
+      "intent": {
+        "operation": "stats.get",
+        "pool_id": null,
+        "payload": {}
+      },
+      "sha256": "0309829af3eec55c941d9fe44324e01436cea31d098a2c3e34511c8a87ddcc9e"
+    },
+    {
+      "request": {
+        "version": 2,
+        "request_id": "pool_put",
+        "operation": "pool.put",
+        "payload": {
+          "vector_space": {
+            "id": "caller-fixture",
+            "dimensions": 2,
+            "mode": "caller"
+          },
+          "capacity": 1000
+        },
+        "pool_id": "fixture",
+        "operation_id": "0199dab0-0000-7000-8000-000000000001",
+        "durability": "committed"
+      },
+      "supported": true,
+      "intent": {
+        "operation": "pool.put",
+        "pool_id": "fixture",
+        "payload": {
+          "vector_space": {
+            "id": "caller-fixture",
+            "dimensions": 2,
+            "mode": "caller"
+          },
+          "capacity": 1000
+        }
+      },
+      "sha256": "df366374a83c9effd278a8607386d2804715f09c9a9a096dada89f9aba8de336"
+    },
+    {
+      "request": {
+        "version": 2,
+        "request_id": "pool_get",
+        "operation": "pool.get",
+        "payload": {},
+        "pool_id": "fixture"
+      },
+      "supported": true,
+      "intent": {
+        "operation": "pool.get",
+        "pool_id": "fixture",
+        "payload": {}
+      },
+      "sha256": "8b813fb501c191130f538d949fc2f2aaa9cc0c7d05bf174217f2bd20d3be5d41"
+    },
+    {
+      "request": {
+        "version": 2,
+        "request_id": "pool_list",
+        "operation": "pool.list",
+        "payload": {
+          "after": null,
+          "top_k": 10
+        }
+      },
+      "supported": true,
+      "intent": {
+        "operation": "pool.list",
+        "pool_id": null,
+        "payload": {
+          "after": null,
+          "top_k": 10
+        }
+      },
+      "sha256": "db5777dbcbc55124dbfc2380f5ef6c71aa4043c8146b718c38b9e9849785b135"
+    },
+    {
+      "request": {
+        "version": 2,
+        "request_id": "pool_delete",
+        "operation": "pool.delete",
+        "payload": {},
+        "pool_id": "fixture",
+        "operation_id": "0199dab0-0000-7000-8000-000000000001",
+        "durability": "committed"
+      },
+      "supported": true,
+      "intent": {
+        "operation": "pool.delete",
+        "pool_id": "fixture",
+        "payload": {}
+      },
+      "sha256": "acab07a52ed813db8ab38f6a941310d5ffb199303a4f76ba6b09de5e595ffff7"
+    },
+    {
+      "request": {
+        "version": 2,
+        "request_id": "memory_put",
+        "operation": "memory.put",
+        "payload": {
+          "memory_id": "18446744073709551615",
+          "content": "memory 🧠 \\\"",
+          "embedding": {
+            "space_id": "caller-fixture",
+            "values": [
+              0.6,
+              0.8
+            ]
+          },
+          "tags": [
+            "internal"
+          ],
+          "metadata": {
+            "owner": "fixture"
+          },
+          "retention": {
+            "pinned": true,
+            "expires_at_us": null
+          }
+        },
+        "pool_id": "fixture",
+        "operation_id": "0199dab0-0000-7000-8000-000000000001",
+        "durability": "committed"
+      },
+      "supported": true,
+      "intent": {
+        "operation": "memory.put",
+        "pool_id": "fixture",
+        "payload": {
+          "memory_id": "18446744073709551615",
+          "content": "memory 🧠 \\\"",
+          "embedding": {
+            "space_id": "caller-fixture",
+            "values": [
+              0.6000000238418579,
+              0.800000011920929
+            ]
+          },
+          "tags": [
+            "internal"
+          ],
+          "metadata": {
+            "owner": "fixture"
+          },
+          "retention": {
+            "pinned": true,
+            "expires_at_us": null
+          }
+        }
+      },
+      "sha256": "dba29c3a413c518f09563b8a7daa8dc69031abef2e64a88cdfff3a1320244578"
+    },
+    {
+      "request": {
+        "version": 2,
+        "request_id": "memory_delete",
+        "operation": "memory.delete",
+        "payload": {
+          "memory_id": "1"
+        },
+        "pool_id": "fixture",
+        "operation_id": "0199dab0-0000-7000-8000-000000000001",
+        "durability": "committed"
+      },
+      "supported": true,
+      "intent": {
+        "operation": "memory.delete",
+        "pool_id": "fixture",
+        "payload": {
+          "memory_id": "1"
+        }
+      },
+      "sha256": "0607e0b7f2655ab19abb63e0bcaff7b9dfa3d94bcb96410cebad271472714163"
+    },
+    {
+      "request": {
+        "version": 2,
+        "request_id": "memory_peek",
+        "operation": "memory.peek",
+        "payload": {
+          "memory_id": "1"
+        },
+        "pool_id": "fixture"
+      },
+      "supported": true,
+      "intent": {
+        "operation": "memory.peek",
+        "pool_id": "fixture",
+        "payload": {
+          "memory_id": "1"
+        }
+      },
+      "sha256": "47b0a791813c065f19a0967ebc213a9a1499ba5a238a39692310dfd9b95c7da7"
+    },
+    {
+      "request": {
+        "version": 2,
+        "request_id": "turn_recall",
+        "operation": "turn.recall",
+        "payload": {
+          "query": {
+            "text": "Where did Ava hide the brass key?"
+          },
+          "session": {
+            "kind": "chat",
+            "id": "chat-42"
+          }
+        },
+        "pool_id": "fixture"
+      },
+      "supported": false
+    },
+    {
+      "request": {
+        "version": 2,
+        "request_id": "turn_ingest",
+        "operation": "turn.ingest",
+        "payload": {
+          "turn_id": "0c9a8b7d-6e5f-4a3b-8c2d-1e0f9a8b7c6d",
+          "session": {
+            "kind": "chat",
+            "id": "chat-42"
+          },
+          "occurred_at_us": 1792200000000000,
+          "memories": [
+            {
+              "memory_id": "2001",
+              "content": "fixture"
+            }
+          ]
+        },
+        "pool_id": "fixture",
+        "operation_id": "0199dab0-0000-7000-8000-000000000001",
+        "durability": "committed"
+      },
+      "supported": false
+    },
+    {
+      "request": {
+        "version": 2,
+        "request_id": "operation_get",
+        "operation": "operation.get",
+        "payload": {
+          "operation_id": "0199dab0-0000-7000-8000-000000000001"
+        }
+      },
+      "supported": true,
+      "intent": {
+        "operation": "operation.get",
+        "pool_id": null,
+        "payload": {
+          "operation_id": "0199dab0-0000-7000-8000-000000000001"
+        }
+      },
+      "sha256": "5993208ae6438d8c0137c4fa753b062e90752d256d9f813acb1f3d4b1f1064f2"
+    },
+    {
+      "request": {
+        "version": 2,
+        "request_id": "admin_pause_writes",
+        "operation": "admin.pause_writes",
+        "payload": {}
+      },
+      "supported": true,
+      "intent": {
+        "operation": "admin.pause_writes",
+        "pool_id": null,
+        "payload": {}
+      },
+      "sha256": "79254651128013854c8cf51ac499b6cf4cbd7828dad88d769453d145853b39e2"
+    },
+    {
+      "request": {
+        "version": 2,
+        "request_id": "admin_resume_writes",
+        "operation": "admin.resume_writes",
+        "payload": {}
+      },
+      "supported": true,
+      "intent": {
+        "operation": "admin.resume_writes",
+        "pool_id": null,
+        "payload": {}
+      },
+      "sha256": "e5ea410bbf221eb34754e0048eb80b7c3f91d26ec73d20d1545df12b10538acc"
+    },
+    {
+      "request": {
+        "version": 2,
+        "request_id": "admin_flush",
+        "operation": "admin.flush",
+        "payload": {}
+      },
+      "supported": true,
+      "intent": {
+        "operation": "admin.flush",
+        "pool_id": null,
+        "payload": {}
+      },
+      "sha256": "6faca450bac60469b91d2eb717d2e083f1cf13f5b8b255d02017924cd110c731"
+    },
+    {
+      "request": {
+        "version": 2,
+        "request_id": "admin_snapshot",
+        "operation": "admin.snapshot",
+        "payload": {}
+      },
+      "supported": true,
+      "intent": {
+        "operation": "admin.snapshot",
+        "pool_id": null,
+        "payload": {}
+      },
+      "sha256": "47626fb1bc1acfae2918f88f7cbabf133e29cd2c66a5676a1177a6345281dccd"
+    },
+    {
+      "request": {
+        "version": 2,
+        "request_id": "admin_checkpoint_pin",
+        "operation": "admin.checkpoint.pin",
+        "payload": {
+          "lease_id": "10000000-0000-4000-8000-000000000001"
+        }
+      },
+      "supported": true,
+      "intent": {
+        "operation": "admin.checkpoint.pin",
+        "pool_id": null,
+        "payload": {
+          "lease_id": "10000000-0000-4000-8000-000000000001"
+        }
+      },
+      "sha256": "6dce31e02a7ae052d102de58e01b1da73e2b210b8d19b9d4b1b72165896c224b"
+    },
+    {
+      "request": {
+        "version": 2,
+        "request_id": "admin_checkpoint_release",
+        "operation": "admin.checkpoint.release",
+        "payload": {
+          "lease_id": "10000000-0000-4000-8000-000000000001"
+        }
+      },
+      "supported": true,
+      "intent": {
+        "operation": "admin.checkpoint.release",
+        "pool_id": null,
+        "payload": {
+          "lease_id": "10000000-0000-4000-8000-000000000001"
+        }
+      },
+      "sha256": "a0a9687de48aedf191173c4f443682f7257a4a5dd6065bb3c43cb8ede7e6412e"
+    }
+  ],
+  "invalid_payloads": [
+    {
+      "operation": "memory.put",
+      "payload": {
+        "memory_id": 1,
+        "content": "text"
+      }
+    },
+    {
+      "operation": "memory.put",
+      "payload": {
+        "memory_id": "0",
+        "content": "text"
+      }
+    },
+    {
+      "operation": "memory.put",
+      "payload": {
+        "memory_id": "1",
+        "content": ""
+      }
+    },
+    {
+      "operation": "memory.put",
+      "payload": {
+        "memory_id": "1",
+        "content": "text",
+        "retention": {
+          "pinned": true,
+          "expires_at_us": 5
+        }
+      }
+    },
+    {
+      "operation": "context.predict",
+      "payload": {
+        "session_id": "s",
+        "context_memory_ids": []
+      }
+    },
+    {
+      "operation": "context.observe",
+      "payload": {
+        "session_id": "",
+        "memory_id": "1",
+        "content": "text",
+        "occurred_at_us": 0
+      }
+    },
+    {
+      "operation": "pattern.compose",
+      "payload": {
+        "pattern_ids": [
+          "one"
+        ]
+      }
+    },
+    {
+      "operation": "pattern.get",
+      "payload": {
+        "pattern_id": "bad\nidentifier"
+      }
+    },
+    {
+      "operation": "association.get",
+      "payload": {
+        "association_id": ""
+      }
+    }
+  ],
+  "hash_vectors": [
+    {
+      "text": "",
+      "hash": "15650136630990756192"
+    },
+    {
+      "text": "a",
+      "hash": "12455607964172710367"
+    },
+    {
+      "text": "ab",
+      "hash": "8790443551354917095"
+    },
+    {
+      "text": "abc",
+      "hash": "6802802188977945516"
+    },
+    {
+      "text": "abcd",
+      "hash": "14775340205800614803"
+    },
+    {
+      "text": "abcde",
+      "hash": "13604839942655468918"
+    },
+    {
+      "text": "abcdef",
+      "hash": "5319930520062724829"
+    },
+    {
+      "text": "abcdefg",
+      "hash": "17848851758543277815"
+    },
+    {
+      "text": "abcdefgh",
+      "hash": "9377751624816799316"
+    },
+    {
+      "text": "abcdefghi",
+      "hash": "4545338587163451515"
+    },
+    {
+      "text": "abcdefghij",
+      "hash": "9271520755400812853"
+    },
+    {
+      "text": "abcdefghijk",
+      "hash": "18259653389696885304"
+    },
+    {
+      "text": "abcdefghijkl",
+      "hash": "11867055976828963563"
+    },
+    {
+      "text": "abcdefghijklm",
+      "hash": "10376936559502995520"
+    },
+    {
+      "text": "abcdefghijklmn",
+      "hash": "443074095206011465"
+    },
+    {
+      "text": "abcdefghijklmno",
+      "hash": "15970316509424252785"
+    },
+    {
+      "text": "🧠\\\"\n",
+      "hash": "2247984724511498715"
+    }
+  ]
+}

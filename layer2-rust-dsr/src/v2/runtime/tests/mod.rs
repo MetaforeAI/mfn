@@ -1,0 +1,93 @@
+mod checkpoints;
+mod deadlines;
+mod dispatch;
+mod filesystem;
+mod mapping;
+mod normalization;
+mod operational;
+mod pins;
+mod sockets;
+
+use super::NativeServer;
+use mfn_binary_protocol::v2::{read_frame_async, write_frame_async, Request, Response};
+use mfn_core::v2::{Operation, OperationId, RuntimeConfig};
+use serde_json::Value;
+use std::{fs::OpenOptions, io::Write, os::unix::fs::OpenOptionsExt};
+use tokio::{net::UnixStream, sync::oneshot, task::JoinHandle};
+
+fn config(root: &std::path::Path) -> RuntimeConfig {
+    let token = root.join("token");
+    let mut file = OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .mode(0o600)
+        .open(&token)
+        .unwrap();
+    file.write_all(b"test-token-not-a-real-secret-0123456789\n")
+        .unwrap();
+    RuntimeConfig {
+        data_dir: root.join("data"),
+        runtime_dir: root.join("run"),
+        auth_token_file: token,
+        api_bind: "127.0.0.1".parse().unwrap(),
+        api_port: 8080,
+        cors_origins: vec![],
+        control_checkpoint_deadline: mfn_core::v2::DEFAULT_CONTROL_CHECKPOINT_DEADLINE,
+        embedders_file: None,
+        dsr_mapping: mfn_core::v2::DsrMapping::Grown,
+        dsr_mapping_mismatch: mfn_core::v2::DsrMappingMismatch::Refuse,
+    }
+}
+
+fn request(operation: &str, pool: Option<&str>, payload: Value) -> Request {
+    Request {
+        version: 2,
+        request_id: "test-request".into(),
+        operation: operation.into(),
+        pool_id: pool.map(str::to_owned),
+        payload,
+        timeout_ms: None,
+        operation_id: Operation::lookup(operation)
+            .is_ok_and(|found| found.mutation)
+            .then(OperationId::new),
+        durability: None,
+    }
+}
+
+async fn exchange(stream: &mut UnixStream, request: &Request) -> Response {
+    write_frame_async(stream, request).await.unwrap();
+    let response: Response = read_frame_async(stream).await.unwrap();
+    response.validate_for(&request.request_id).unwrap();
+    response
+}
+
+struct Running {
+    signal: Option<oneshot::Sender<()>>,
+    task: Option<JoinHandle<anyhow::Result<()>>>,
+}
+
+impl Running {
+    fn start(config: &RuntimeConfig) -> Self {
+        let server = NativeServer::bind(config).unwrap();
+        let (signal, stop) = oneshot::channel();
+        let task = tokio::spawn(server.serve(async {
+            let _ = stop.await;
+        }));
+        Self {
+            signal: Some(signal),
+            task: Some(task),
+        }
+    }
+    async fn stop(mut self) {
+        self.signal.take().unwrap().send(()).unwrap();
+        self.task.take().unwrap().await.unwrap().unwrap();
+    }
+}
+
+impl Drop for Running {
+    fn drop(&mut self) {
+        if let Some(signal) = self.signal.take() {
+            let _ = signal.send(());
+        }
+    }
+}
